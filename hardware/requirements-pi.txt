@@ -1,0 +1,7 @@
+﻿# Installed on the Raspberry Pi 5 only. Kept out of the top-level requirements.txt
+# because these packages need real I2C hardware and will not install on a laptop.
+paho-mqtt
+pydantic
+adafruit-blinka
+adafruit-circuitpython-ina219
+adafruit-circuitpython-mpu6050

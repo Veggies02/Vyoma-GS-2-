@@ -1,0 +1,295 @@
+{
+  "generated_at": "2026-08-17T20:13:38.472403+00:00",
+  "generated_by": "argus/evaluate.py",
+  "architecture": "forecaster",
+  "dataset": "NASA SMAP/MSL Telemanom",
+  "scoring": {
+    "modes": [
+      "point-wise",
+      "sequence-level"
+    ],
+    "label_attribution": "the timestep being predicted",
+    "decision_rule": "smoothed absolute prediction error > dynamic threshold, then weakly separated sequences pruned",
+    "threshold_provenance": "recomputed per batch from a trailing window of the series being scored, using error magnitudes and telemetry values only; no labels are read",
+    "detector_settings": {
+      "batch_size": 70,
+      "window_size": 30,
+      "smoothing_perc": 0.05,
+      "error_buffer": 100,
+      "prune_min_decrease": 0.13,
+      "z_start": 2.5,
+      "z_step": 0.5,
+      "sd_limit": 12.0,
+      "max_sequences": 5,
+      "min_error_magnitude": 0.05,
+      "history_length": 50
+    },
+    "smoothing_span": 105,
+    "reference": "Hundman et al. 2018, arXiv:1802.04431, nonparametric dynamic thresholding"
+  },
+  "window_length": 50,
+  "device": "cpu",
+  "torch_version": "2.13.0+cpu",
+  "channels": [
+    {
+      "channel_id": "D-11",
+      "architecture": "lstm_forecaster",
+      "threshold": 0.6018223217380979,
+      "threshold_source": "dynamic: mu + z sigma of the smoothed error, recomputed per batch from a trailing window by nonparametric search",
+      "final_window_threshold_z": 12.0,
+      "n_threshold_windows": 76,
+      "window_threshold_min": 0.009130681377320824,
+      "window_threshold_max": 1.0041479243350915,
+      "timesteps_from_inverted_error": 0,
+      "point_wise": {
+        "precision": 0.21785714285714286,
+        "recall": 1.0,
+        "f1": 0.35777126099706746,
+        "roc_auc": 0.47764489832482304,
+        "roc_auc_two_sided": 0.5405603332437516,
+        "pr_auc": 0.0080167404717,
+        "true_positive": 61,
+        "false_positive": 219,
+        "true_negative": 7101,
+        "false_negative": 0
+      },
+      "sequence_level": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "n_predicted_timesteps": 7381,
+      "n_anomalous_timesteps": 61,
+      "anomalous_fraction": 0.008264462809917356,
+      "n_flagged_timesteps": 280,
+      "flagged_fraction": 0.0379352391274895,
+      "n_labelled_sequences": 1,
+      "n_predicted_sequences": 1,
+      "predicted_sequences": [
+        [
+          4250,
+          4529
+        ]
+      ],
+      "labelled_sequences": [
+        [
+          4270,
+          4330
+        ]
+      ],
+      "test_error_mean": 0.08651874959468842,
+      "test_error_max": 1.5198001861572266,
+      "validation_error_mean": 0.13824649155139923,
+      "test_over_validation_error": 0.6258296370506287,
+      "trained_at": "2026-08-17T20:04:44.462514+00:00",
+      "best_val_loss": 0.03422675680979128,
+      "epochs_run": 17
+    },
+    {
+      "channel_id": "E-8",
+      "architecture": "lstm_forecaster",
+      "threshold": 0.07000858073325822,
+      "threshold_source": "dynamic: mu + z sigma of the smoothed error, recomputed per batch from a trailing window by nonparametric search",
+      "final_window_threshold_z": 12.0,
+      "n_threshold_windows": 92,
+      "window_threshold_min": 0.031217426867246198,
+      "window_threshold_max": 0.14474983763135962,
+      "timesteps_from_inverted_error": 0,
+      "point_wise": {
+        "precision": 1.0,
+        "recall": 0.5024077046548957,
+        "f1": 0.6688034188034188,
+        "roc_auc": 0.9428337367449614,
+        "roc_auc_two_sided": 0.658487666960026,
+        "pr_auc": 0.7669217764769062,
+        "true_positive": 313,
+        "false_positive": 0,
+        "true_negative": 7859,
+        "false_negative": 310
+      },
+      "sequence_level": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "n_predicted_timesteps": 8482,
+      "n_anomalous_timesteps": 623,
+      "anomalous_fraction": 0.07344965809950484,
+      "n_flagged_timesteps": 313,
+      "flagged_fraction": 0.036901674133459086,
+      "n_labelled_sequences": 1,
+      "n_predicted_sequences": 1,
+      "predicted_sequences": [
+        [
+          5650,
+          5962
+        ]
+      ],
+      "labelled_sequences": [
+        [
+          5400,
+          6022
+        ]
+      ],
+      "test_error_mean": 0.02283525839447975,
+      "test_error_max": 0.2698785662651062,
+      "validation_error_mean": 0.033363308757543564,
+      "test_over_validation_error": 0.6844422817230225,
+      "trained_at": "2026-08-17T20:04:24.754245+00:00",
+      "best_val_loss": 0.002582802938284227,
+      "epochs_run": 30
+    },
+    {
+      "channel_id": "P-1",
+      "architecture": "lstm_forecaster",
+      "threshold": 0.15786513449877804,
+      "threshold_source": "dynamic: mu + z sigma of the smoothed error, recomputed per batch from a trailing window by nonparametric search",
+      "final_window_threshold_z": 2.5,
+      "n_threshold_windows": 91,
+      "window_threshold_min": 0.14794709750773163,
+      "window_threshold_max": 0.3591608476934197,
+      "timesteps_from_inverted_error": 256,
+      "point_wise": {
+        "precision": 0.9765625,
+        "recall": 0.33288948069241014,
+        "f1": 0.49652432969215493,
+        "roc_auc": 0.19526698911662263,
+        "roc_auc_two_sided": 0.7181770792283877,
+        "pr_auc": 0.05193334310743085,
+        "true_positive": 250,
+        "false_positive": 6,
+        "true_negative": 7698,
+        "false_negative": 501
+      },
+      "sequence_level": {
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 2
+      },
+      "n_predicted_timesteps": 8455,
+      "n_anomalous_timesteps": 751,
+      "anomalous_fraction": 0.08882318154937907,
+      "n_flagged_timesteps": 256,
+      "flagged_fraction": 0.030277942046126553,
+      "n_labelled_sequences": 3,
+      "n_predicted_sequences": 1,
+      "predicted_sequences": [
+        [
+          4530,
+          4785
+        ]
+      ],
+      "labelled_sequences": [
+        [
+          2149,
+          2349
+        ],
+        [
+          4536,
+          4844
+        ],
+        [
+          3539,
+          3779
+        ]
+      ],
+      "test_error_mean": 0.12446866929531097,
+      "test_error_max": 1.1878892183303833,
+      "validation_error_mean": 0.1342170089483261,
+      "test_over_validation_error": 0.9273688197135925,
+      "trained_at": "2026-08-17T20:03:25.308780+00:00",
+      "best_val_loss": 0.03468605453989147,
+      "epochs_run": 30
+    },
+    {
+      "channel_id": "T-13",
+      "architecture": "lstm_forecaster",
+      "threshold": 0.14135537672108445,
+      "threshold_source": "dynamic: mu + z sigma of the smoothed error, recomputed per batch from a trailing window by nonparametric search",
+      "final_window_threshold_z": 2.5,
+      "n_threshold_windows": 5,
+      "window_threshold_min": 0.0820863265963347,
+      "window_threshold_max": 0.14135537672108445,
+      "timesteps_from_inverted_error": 0,
+      "point_wise": {
+        "precision": 0.18494623655913978,
+        "recall": 0.3412698412698413,
+        "f1": 0.2398884239888424,
+        "roc_auc": 0.5721036221506146,
+        "roc_auc_two_sided": 0.38205073696145125,
+        "pr_auc": 0.11954383801383331,
+        "true_positive": 86,
+        "false_positive": 379,
+        "true_negative": 1749,
+        "false_negative": 166
+      },
+      "sequence_level": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666,
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 1
+      },
+      "n_predicted_timesteps": 2380,
+      "n_anomalous_timesteps": 252,
+      "anomalous_fraction": 0.10588235294117647,
+      "n_flagged_timesteps": 465,
+      "flagged_fraction": 0.1953781512605042,
+      "n_labelled_sequences": 2,
+      "n_predicted_sequences": 1,
+      "predicted_sequences": [
+        [
+          1965,
+          2429
+        ]
+      ],
+      "labelled_sequences": [
+        [
+          690,
+          790
+        ],
+        [
+          1900,
+          2050
+        ]
+      ],
+      "test_error_mean": 0.04164884611964226,
+      "test_error_max": 0.17856734991073608,
+      "validation_error_mean": 0.03472910448908806,
+      "test_over_validation_error": 1.199249029159546,
+      "trained_at": "2026-08-17T20:03:34.468779+00:00",
+      "best_val_loss": 0.004290988761825342,
+      "epochs_run": 12
+    }
+  ],
+  "macro_average": {
+    "point_wise": {
+      "precision": 0.5948414698540707,
+      "recall": 0.5441417566542868,
+      "f1": 0.44074685837037086,
+      "roc_auc": 0.5469623115842555,
+      "roc_auc_two_sided": 0.5748189540984042
+    },
+    "sequence_level": {
+      "precision": 1.0,
+      "recall": 0.7083333333333334,
+      "f1": 0.7916666666666666
+    }
+  },
+  "sequence_detection": {
+    "found": 4,
+    "total": 7,
+    "false_alarms": 0,
+    "rate": 0.5714285714285714
+  }
+}

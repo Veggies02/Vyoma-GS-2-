@@ -1,0 +1,89 @@
+{
+  "runs": [
+    {
+      "run": "approve_and_execute",
+      "thread_id": "demo-approve",
+      "status": "CLOSED",
+      "runbook_id": "RB-20260817-6ABABA37",
+      "approvable_options": 1,
+      "commands_sent": [
+        "HEATER_OFF"
+      ],
+      "execution_summary": "Executed 1 command(s) for OPT-MINIMAL (HEATER_OFF), approved by fc.patil. Battery 31.5 C -> 27.0 C, bus 25.77 V -> 26.04 V, pointing 0.050 -> 0.057 deg. All monitored parameters within limits.",
+      "limit_checks": {
+        "battery_voltage_v": {
+          "observed": 26.036,
+          "limit": 23.5,
+          "within": true
+        },
+        "battery_temp_c": {
+          "observed": 26.97,
+          "limit": 35.0,
+          "within": true
+        },
+        "attitude_error_deg": {
+          "observed": 0.0573,
+          "limit": 0.5,
+          "within": true
+        }
+      },
+      "residual_actions": [],
+      "stage_log": [
+        "ARGUS: BATT_THERMAL at 0.90",
+        "CASSANDRA: RC_HEATER_RELAY_STUCK_CLOSED at 49.5% over 2 hop(s)",
+        "HERMES: 1 option(s) for RC_HEATER_RELAY_STUCK_CLOSED",
+        "PROMETHEUS: 1/1 option(s) passed the twin",
+        "APPROVAL: awaiting operator decision on OPT-MINIMAL",
+        "ARES: closed after 1 command(s)",
+        "CHRONICLE: RB-20260817-6ABABA37 written with 0 residual action(s)"
+      ],
+      "elapsed_s": 0.054
+    },
+    {
+      "run": "rejected",
+      "thread_id": "demo-reject",
+      "status": "VALIDATED",
+      "runbook_id": "RB-20260817-1C5B48A9",
+      "approvable_options": 1,
+      "commands_sent": [],
+      "execution_summary": "Not executed: the operator declined every validated option (fc.patil: holding for the next ground pass).",
+      "limit_checks": {},
+      "residual_actions": [
+        "The operator declined every validated option (fc.patil: holding for the next ground pass). The fault is unaddressed and the incident needs revisiting."
+      ],
+      "stage_log": [
+        "ARGUS: BATT_THERMAL at 0.90",
+        "CASSANDRA: RC_HEATER_RELAY_STUCK_CLOSED at 49.5% over 2 hop(s)",
+        "HERMES: 1 option(s) for RC_HEATER_RELAY_STUCK_CLOSED",
+        "PROMETHEUS: 1/1 option(s) passed the twin",
+        "APPROVAL: awaiting operator decision on OPT-MINIMAL",
+        "APPROVAL: fc.patil rejected all options - holding for the next ground pass",
+        "ARES: not invoked, operator declined all options",
+        "CHRONICLE: RB-20260817-1C5B48A9 written with 1 residual action(s)"
+      ],
+      "elapsed_s": 0.0
+    },
+    {
+      "run": "no_safe_option",
+      "thread_id": "demo-unsafe",
+      "status": "VALIDATED",
+      "runbook_id": "RB-20260817-D1318C42",
+      "approvable_options": 0,
+      "commands_sent": [],
+      "execution_summary": "",
+      "limit_checks": {},
+      "residual_actions": [
+        "Every option was rejected by the digital twin, so there was nothing an operator could approve. No safe recovery exists from this state with the available command set."
+      ],
+      "stage_log": [
+        "ARGUS: BATT_THERMAL at 0.90",
+        "CASSANDRA: RC_ECLIPSE_POWER_DEFICIT at 43.4% over 2 hop(s)",
+        "HERMES: 1 option(s) for RC_ECLIPSE_POWER_DEFICIT",
+        "PROMETHEUS: 0/1 option(s) passed the twin",
+        "APPROVAL: nothing to approve; every option was rejected by the twin",
+        "CHRONICLE: RB-20260817-D1318C42 written with 1 residual action(s)"
+      ],
+      "elapsed_s": 0.0
+    }
+  ]
+}

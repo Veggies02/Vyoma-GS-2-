@@ -1,0 +1,146 @@
+{
+  "channel_id": "D-11",
+  "architecture": "lstm_forecaster",
+  "trained_at": "2026-08-17T20:04:44.462514+00:00",
+  "epochs_requested": 30,
+  "epochs_run": 17,
+  "best_epoch": 9,
+  "best_val_loss": 0.03422675680979128,
+  "final_train_loss": 0.0005830200570926536,
+  "detection": "dynamic threshold from argus/detect.py, not a fixed cut",
+  "fallback_threshold": 0.38338831067085266,
+  "threshold_percentile": 99.0,
+  "validation_error_mean": 0.13824649155139923,
+  "validation_error_std": 0.12294171005487442,
+  "validation_error_max": 0.5754607915878296,
+  "validation_smoothed_error_mean": 0.13135783714908525,
+  "validation_smoothed_error_std": 0.11472682987105773,
+  "error_smoothing_span": 30,
+  "train_series_std": 0.5529398918151855,
+  "train_series_unique_values": 15,
+  "n_train_windows": 2048,
+  "n_validation_windows": 513,
+  "window_length": 50,
+  "batch_size": 64,
+  "learning_rate": 0.001,
+  "seed": 1729,
+  "device": "cpu",
+  "wall_clock_s": 19.66,
+  "mean_epoch_s": 1.157,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.11026461026631296,
+      "val_loss": 0.5209662026596813,
+      "seconds": 1.026
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.008681992596393684,
+      "val_loss": 0.15825078425816394,
+      "seconds": 1.005
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0011056585080950754,
+      "val_loss": 0.05827002107149528,
+      "seconds": 1.034
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0009613478741812287,
+      "val_loss": 0.06498623105241658,
+      "seconds": 1.165
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.000836403138237074,
+      "val_loss": 0.05090146943142539,
+      "seconds": 1.245
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0007770791544317035,
+      "val_loss": 0.04468800239337583,
+      "seconds": 1.149
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.0007425963312925887,
+      "val_loss": 0.03842913387883382,
+      "seconds": 1.171
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.000708402345480863,
+      "val_loss": 0.04014223935883619,
+      "seconds": 1.074
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.000780087901148363,
+      "val_loss": 0.03422675680979128,
+      "seconds": 1.075
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.0006732945148542058,
+      "val_loss": 0.042689359628029055,
+      "seconds": 1.023
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.0007389339198198286,
+      "val_loss": 0.041134524744443804,
+      "seconds": 1.042
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.0006262108236114727,
+      "val_loss": 0.04965791979997072,
+      "seconds": 1.033
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.0006265663114390918,
+      "val_loss": 0.05100925385608877,
+      "seconds": 1.146
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.0005548542926590017,
+      "val_loss": 0.05108869389960357,
+      "seconds": 1.389
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.0005998052210998139,
+      "val_loss": 0.052642779723256844,
+      "seconds": 1.7
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.0005597036338258476,
+      "val_loss": 0.054471680888310205,
+      "seconds": 1.27
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.0005830200570926536,
+      "val_loss": 0.059283855171932257,
+      "seconds": 1.118
+    }
+  ],
+  "model": {
+    "architecture": "lstm_forecaster",
+    "n_features": 1,
+    "hidden_size": 80,
+    "n_layers": 2,
+    "dropout": 0.3,
+    "window_length": 50,
+    "prediction_horizon": 1,
+    "trainable_parameters": 78481
+  },
+  "platform": "Windows-11-10.0.26200-SP0",
+  "torch_version": "2.13.0+cpu"
+}

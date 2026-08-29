@@ -1,0 +1,61 @@
+{
+  "generated_at": "2026-08-29T18:39:29.043789+00:00",
+  "generated_by": "scripts/seed_cassandra.py",
+  "provenance": "authored engineering ontology, not learned from the NASA dataset, which carries no causal labels",
+  "counts": {
+    "AnomalyType": 3,
+    "Component": 12,
+    "EventPattern": 18,
+    "Incident": 7,
+    "Mechanism": 11,
+    "RootCause": 13,
+    "Subsystem": 6,
+    "Symptom": 6,
+    "[:ATTRIBUTED_TO]": 7,
+    "[:CAUSES]": 32,
+    "[:EVIDENCED_BY]": 18,
+    "[:INDICATES]": 7,
+    "[:ORIGINATES_IN]": 13,
+    "[:PART_OF]": 12
+  },
+  "reachability": {
+    "ADCS_DRIFT": {
+      "paths": 6,
+      "distinct_root_causes": 4,
+      "max_hops": 3,
+      "root_causes": [
+        "RC_MAGNETORQUER_SATURATION",
+        "RC_SEU_IN_ADCS_CONTROLLER",
+        "RC_STAR_TRACKER_BLINDING",
+        "RC_WHEEL_BEARING_DEGRADATION"
+      ]
+    },
+    "BATT_THERMAL": {
+      "paths": 11,
+      "distinct_root_causes": 6,
+      "max_hops": 3,
+      "root_causes": [
+        "RC_BMS_FIRMWARE_FAULT",
+        "RC_CELL_IMBALANCE",
+        "RC_ECLIPSE_POWER_DEFICIT",
+        "RC_HEATER_RELAY_STUCK_CLOSED",
+        "RC_RADIATOR_DEGRADATION",
+        "RC_SOLAR_ARRAY_STRING_FAILURE"
+      ]
+    },
+    "COMMS_DEGRADE": {
+      "paths": 10,
+      "distinct_root_causes": 7,
+      "max_hops": 3,
+      "root_causes": [
+        "RC_ANTENNA_POINTING_ERROR",
+        "RC_MAGNETORQUER_SATURATION",
+        "RC_SEU_IN_ADCS_CONTROLLER",
+        "RC_STAR_TRACKER_BLINDING",
+        "RC_TRANSPONDER_TWTA_DEGRADATION",
+        "RC_UPLINK_INTERFERENCE",
+        "RC_WHEEL_BEARING_DEGRADATION"
+      ]
+    }
+  }
+}

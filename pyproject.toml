@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vyoma"
+version = "0.1.0"
+description = "Multi-agent AI system for autonomous satellite anomaly response (SH-DST-01)"
+requires-python = ">=3.11"
+
+# Runtime dependencies are installed from requirements.txt. This project block
+# exists so that `pip install -e .` makes every component importable by name
+# (argus, cassandra, prometheus, ...) from anywhere in the repo.
+dependencies = []
+
+[tool.setuptools]
+py-modules = ["config", "schemas"]
+
+[tool.setuptools.packages.find]
+include = [
+    "argus*",
+    "cassandra*",
+    "hermes*",
+    "prometheus*",
+    "chronicle*",
+    "orchestration*",
+    "backend*",
+    "exploration*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "gate: gate tests that must pass before a component is considered done",
+    "needs_data: requires the NASA Telemanom dataset on disk",
+    "needs_model: requires trained ARGUS weights",
+    "needs_neo4j: requires a running Neo4j instance",
+]

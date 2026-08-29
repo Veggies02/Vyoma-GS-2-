@@ -1,0 +1,68 @@
+{
+  "generated_at": "2026-08-17T19:57:14.512042+00:00",
+  "window_length": 50,
+  "filters": {
+    "min_train_length": 1000,
+    "min_anomaly_fraction": 0.005,
+    "max_anomaly_fraction": 0.35
+  },
+  "documented_prefixes": {
+    "P": "power",
+    "R": "radiation"
+  },
+  "selection": [
+    {
+      "channel_id": "P-1",
+      "subsystem": "EPS",
+      "family": "P",
+      "spacecraft": "SMAP",
+      "n_columns": 25,
+      "train_length": 2872,
+      "test_length": 8505,
+      "n_anomaly_sequences": 3,
+      "anomaly_fraction": 0.08830099941211052,
+      "subsystem_mapping_is_documented": true,
+      "provenance": "prefix 'P' documented as power in the telemanom README"
+    },
+    {
+      "channel_id": "T-13",
+      "subsystem": "TCS",
+      "family": "T",
+      "spacecraft": "MSL",
+      "n_columns": 55,
+      "train_length": 1145,
+      "test_length": 2430,
+      "n_anomaly_sequences": 2,
+      "anomaly_fraction": 0.1037037037037037,
+      "subsystem_mapping_is_documented": false,
+      "provenance": "prefix 'T' has no documented meaning; mapped to TCS for the VYOMA demo narrative only"
+    },
+    {
+      "channel_id": "E-8",
+      "subsystem": "ADCS",
+      "family": "E",
+      "spacecraft": "SMAP",
+      "n_columns": 25,
+      "train_length": 2880,
+      "test_length": 8532,
+      "n_anomaly_sequences": 1,
+      "anomaly_fraction": 0.07301922175339896,
+      "subsystem_mapping_is_documented": false,
+      "provenance": "prefix 'E' has no documented meaning; mapped to ADCS for the VYOMA demo narrative only"
+    },
+    {
+      "channel_id": "D-11",
+      "subsystem": "COMM",
+      "family": "D",
+      "spacecraft": "SMAP",
+      "n_columns": 25,
+      "train_length": 2611,
+      "test_length": 7431,
+      "n_anomaly_sequences": 1,
+      "anomaly_fraction": 0.008208854797470059,
+      "subsystem_mapping_is_documented": false,
+      "provenance": "prefix 'D' has no documented meaning; mapped to COMM for the VYOMA demo narrative only"
+    }
+  ],
+  "problems": []
+}

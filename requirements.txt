@@ -1,0 +1,43 @@
+# VYOMA runtime dependencies.
+#
+# Deliberately unpinned: exact versions are written to requirements.lock.txt by
+# `python -m pip freeze` after a real install on the target machine, so the lock
+# file always reflects a build that actually ran rather than versions typed in
+# by hand.
+
+# --- numerics / data ---
+numpy
+pandas
+scipy
+matplotlib
+
+# --- ARGUS: LSTM autoencoder + evaluation metrics ---
+torch
+scikit-learn
+
+# --- backend + shared schemas ---
+fastapi
+uvicorn[standard]
+pydantic
+python-multipart
+
+# --- orchestration ---
+langgraph
+langchain-core
+
+# --- CASSANDRA ---
+neo4j
+
+# --- telemetry transport ---
+paho-mqtt
+
+# --- CHRONICLE: PDF runbook export ---
+reportlab
+
+# --- tests / gate tests ---
+pytest
+pytest-asyncio
+httpx
+
+# --- optional, only when an API key is supplied (template fallback otherwise) ---
+anthropic

@@ -1,0 +1,2529 @@
+{
+  "generated_at": "2026-08-17T20:31:49.635784+00:00",
+  "generated_by": "scripts/cassandra_demo.py",
+  "provenance": "causal model is authored engineering knowledge; the NASA dataset carries no causal labels. Rankings are computed, not written by hand.",
+  "graph_counts": {
+    "AnomalyType": 3,
+    "Component": 12,
+    "EventPattern": 18,
+    "Incident": 7,
+    "Mechanism": 11,
+    "RootCause": 13,
+    "Subsystem": 6,
+    "Symptom": 6,
+    "[:ATTRIBUTED_TO]": 7,
+    "[:CAUSES]": 32,
+    "[:EVIDENCED_BY]": 18,
+    "[:INDICATES]": 7,
+    "[:ORIGINATES_IN]": 13,
+    "[:PART_OF]": 12
+  },
+  "event_log_fusion": [
+    {
+      "telemetry": {
+        "battery_temp": 0.94,
+        "battery_voltage": 0.31
+      },
+      "without_log": {
+        "root_cause": "RC_HEATER_RELAY_STUCK_CLOSED",
+        "confidence": 0.32871,
+        "margin": 0.018262
+      },
+      "with_log": {
+        "root_cause": "RC_HEATER_RELAY_STUCK_CLOSED",
+        "confidence": 0.49478,
+        "margin": 0.261134
+      },
+      "leader_changed": false
+    },
+    {
+      "telemetry": {
+        "comms_snr": 0.89,
+        "attitude_error": 0.83
+      },
+      "without_log": {
+        "root_cause": "RC_ANTENNA_POINTING_ERROR",
+        "confidence": 0.358277,
+        "margin": 0.145965
+      },
+      "with_log": {
+        "root_cause": "RC_STAR_TRACKER_BLINDING",
+        "confidence": 0.34177,
+        "margin": 0.05696200000000001
+      },
+      "leader_changed": true
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario": "battery thermal, heater command rejected",
+      "question": "Does a failed heater command change which cause leads?",
+      "expectation": "a stuck heater relay should lead once the log corroborates it",
+      "detection": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "BATT_THERMAL",
+        "confidence": 0.9,
+        "severity": "HIGH",
+        "channel_errors": {
+          "battery_temp": 0.94,
+          "battery_voltage": 0.31
+        },
+        "timestamp": "2026-08-17T18:00:00Z",
+        "is_early_warning": false
+      },
+      "event_log": [
+        {
+          "type": "EVENT_LOG",
+          "satellite_id": "VYOMA-1",
+          "timestamp": "2026-08-17T18:00:00Z",
+          "kind": "CMD_SENT",
+          "detail": "HEATER_OFF issued to battery survival heater string A"
+        },
+        {
+          "type": "EVENT_LOG",
+          "satellite_id": "VYOMA-1",
+          "timestamp": "2026-08-17T18:00:00Z",
+          "kind": "CMD_FAILED",
+          "detail": "HEATER_OFF rejected: relay position unchanged after 3 s"
+        }
+      ],
+      "diagnosis": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "BATT_THERMAL",
+        "timestamp": "2026-08-17T18:00:00Z",
+        "candidates": [
+          {
+            "root_cause": "RC_HEATER_RELAY_STUCK_CLOSED",
+            "description": "Survival heater relay welded closed, applying heat continuously",
+            "subsystem": "TCS",
+            "component": "heater",
+            "confidence": 0.49478,
+            "score": 0.1944,
+            "causal_chain": [
+              {
+                "source": "RC_HEATER_RELAY_STUCK_CLOSED",
+                "relation": "CAUSES",
+                "target": "M_HEATER_DUTY_EXCESS",
+                "subsystem": "TCS"
+              },
+              {
+                "source": "M_HEATER_DUTY_EXCESS",
+                "relation": "CAUSES",
+                "target": "S_BATT_TEMP_RISE",
+                "subsystem": "TCS"
+              },
+              {
+                "source": "S_BATT_TEMP_RISE",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "TCS"
+              }
+            ],
+            "symptom": "S_BATT_TEMP_RISE",
+            "channel": "battery_temp",
+            "hops": 2,
+            "recovery_hint": "Cut heater power at the upstream bus switch rather than by relay command",
+            "event_log_evidence": [
+              {
+                "timestamp": "2026-08-17T18:00:00Z",
+                "kind": "CMD_FAILED",
+                "detail": "HEATER_OFF rejected: relay position unchanged after 3 s",
+                "matched_keyword": "HEATER"
+              }
+            ],
+            "score_terms": {
+              "prior": 0.15,
+              "path_strength": 0.72,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 2.0
+            }
+          },
+          {
+            "root_cause": "RC_CELL_IMBALANCE",
+            "description": "Divergent cell state of charge concentrates current in weak cells",
+            "subsystem": "EPS",
+            "component": "battery",
+            "confidence": 0.233646,
+            "score": 0.0918,
+            "causal_chain": [
+              {
+                "source": "RC_CELL_IMBALANCE",
+                "relation": "CAUSES",
+                "target": "M_CELL_RESISTANCE_RISE",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_CELL_RESISTANCE_RISE",
+                "relation": "CAUSES",
+                "target": "M_JOULE_HEATING_EXCESS",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_JOULE_HEATING_EXCESS",
+                "relation": "CAUSES",
+                "target": "S_BATT_TEMP_RISE",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "S_BATT_TEMP_RISE",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "EPS"
+              }
+            ],
+            "symptom": "S_BATT_TEMP_RISE",
+            "channel": "battery_temp",
+            "hops": 3,
+            "recovery_hint": "Rebalance the pack at reduced charge rate and derate depth of discharge",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.2,
+              "path_strength": 0.51,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_RADIATOR_DEGRADATION",
+            "description": "Loss of radiator emissivity reduces heat rejection capacity",
+            "subsystem": "TCS",
+            "component": "radiator",
+            "confidence": 0.109035,
+            "score": 0.04284,
+            "causal_chain": [
+              {
+                "source": "RC_RADIATOR_DEGRADATION",
+                "relation": "CAUSES",
+                "target": "M_HEAT_REJECTION_LOSS",
+                "subsystem": "TCS"
+              },
+              {
+                "source": "M_HEAT_REJECTION_LOSS",
+                "relation": "CAUSES",
+                "target": "S_BATT_TEMP_RISE",
+                "subsystem": "TCS"
+              },
+              {
+                "source": "S_BATT_TEMP_RISE",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "TCS"
+              }
+            ],
+            "symptom": "S_BATT_TEMP_RISE",
+            "channel": "battery_temp",
+            "hops": 2,
+            "recovery_hint": "Reduce dissipation and bias attitude to improve radiator view factor",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.08,
+              "path_strength": 0.595,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_BMS_FIRMWARE_FAULT",
+            "description": "Charge controller mis-regulates, commanding incorrect current limits",
+            "subsystem": "EPS",
+            "component": "bms",
+            "confidence": 0.091025,
+            "score": 0.03576375,
+            "causal_chain": [
+              {
+                "source": "RC_BMS_FIRMWARE_FAULT",
+                "relation": "CAUSES",
+                "target": "M_CHARGE_CONTROL_ERROR",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_CHARGE_CONTROL_ERROR",
+                "relation": "CAUSES",
+                "target": "M_JOULE_HEATING_EXCESS",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_JOULE_HEATING_EXCESS",
+                "relation": "CAUSES",
+                "target": "S_BATT_TEMP_RISE",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "S_BATT_TEMP_RISE",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "EPS"
+              }
+            ],
+            "symptom": "S_BATT_TEMP_RISE",
+            "channel": "battery_temp",
+            "hops": 3,
+            "recovery_hint": "Reset the BMS to a known-good image after safing the charge path",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.1,
+              "path_strength": 0.397375,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_ECLIPSE_POWER_DEFICIT",
+            "description": "Load exceeds generation through a long eclipse, depleting the pack",
+            "subsystem": "EPS",
+            "component": "solar_array",
+            "confidence": 0.051369,
+            "score": 0.02018298,
+            "causal_chain": [
+              {
+                "source": "RC_ECLIPSE_POWER_DEFICIT",
+                "relation": "CAUSES",
+                "target": "M_BUS_LOAD_EXCESS",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_BUS_LOAD_EXCESS",
+                "relation": "CAUSES",
+                "target": "S_BUS_VOLTAGE_SAG",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "S_BUS_VOLTAGE_SAG",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "EPS"
+              }
+            ],
+            "symptom": "S_BUS_VOLTAGE_SAG",
+            "channel": "battery_voltage",
+            "hops": 2,
+            "recovery_hint": "Shed non-essential loads and enter power-optimised mode until sunlight",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.18,
+              "path_strength": 0.68,
+              "indicates_strength": 0.5,
+              "observation": 0.329787,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_SOLAR_ARRAY_STRING_FAILURE",
+            "description": "One array string open-circuits, cutting available generation",
+            "subsystem": "EPS",
+            "component": "solar_array",
+            "confidence": 0.020145,
+            "score": 0.00791489,
+            "causal_chain": [
+              {
+                "source": "RC_SOLAR_ARRAY_STRING_FAILURE",
+                "relation": "CAUSES",
+                "target": "M_BUS_LOAD_EXCESS",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_BUS_LOAD_EXCESS",
+                "relation": "CAUSES",
+                "target": "S_BUS_VOLTAGE_SAG",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "S_BUS_VOLTAGE_SAG",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "EPS"
+              }
+            ],
+            "symptom": "S_BUS_VOLTAGE_SAG",
+            "channel": "battery_voltage",
+            "hops": 2,
+            "recovery_hint": "Rebalance the load budget against the surviving strings",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.1,
+              "path_strength": 0.48,
+              "indicates_strength": 0.5,
+              "observation": 0.329787,
+              "evidence_multiplier": 1.0
+            }
+          }
+        ],
+        "causal_chain": [
+          {
+            "source": "RC_HEATER_RELAY_STUCK_CLOSED",
+            "relation": "CAUSES",
+            "target": "M_HEATER_DUTY_EXCESS",
+            "subsystem": "TCS"
+          },
+          {
+            "source": "M_HEATER_DUTY_EXCESS",
+            "relation": "CAUSES",
+            "target": "S_BATT_TEMP_RISE",
+            "subsystem": "TCS"
+          },
+          {
+            "source": "S_BATT_TEMP_RISE",
+            "relation": "INDICATES",
+            "target": "BATT_THERMAL",
+            "subsystem": "TCS"
+          }
+        ],
+        "event_log_evidence": [
+          {
+            "timestamp": "2026-08-17T18:00:00Z",
+            "kind": "CMD_FAILED",
+            "detail": "HEATER_OFF rejected: relay position unchanged after 3 s",
+            "matched_keyword": "HEATER"
+          }
+        ],
+        "similar_incidents": [
+          {
+            "incident_id": "INC-2023-014",
+            "anomaly_type": "BATT_THERMAL",
+            "resolution": "Heater bus switch opened upstream of the welded relay",
+            "similarity": 0.49478
+          }
+        ],
+        "root_cause_summary": "BATT_THERMAL on VYOMA-1 is most consistent with RC_HEATER_RELAY_STUCK_CLOSED in TCS (Survival heater relay welded closed, applying heat continuously), at confidence 0.49 over 2 causal hop(s): RC_HEATER_RELAY_STUCK_CLOSED -> M_HEATER_DUTY_EXCESS -> S_BATT_TEMP_RISE -> BATT_THERMAL. Corroborated by 1 event log entry.",
+        "diagnosed": true,
+        "graph_paths_considered": 11
+      }
+    },
+    {
+      "scenario": "battery thermal, identical telemetry, silent log",
+      "question": "With no event log, does the ranking fall back to physics and priors?",
+      "expectation": "same telemetry, but the stuck relay loses its corroboration",
+      "detection": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "BATT_THERMAL",
+        "confidence": 0.9,
+        "severity": "HIGH",
+        "channel_errors": {
+          "battery_temp": 0.94,
+          "battery_voltage": 0.31
+        },
+        "timestamp": "2026-08-17T18:00:00Z",
+        "is_early_warning": false
+      },
+      "event_log": [],
+      "diagnosis": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "BATT_THERMAL",
+        "timestamp": "2026-08-17T18:00:00Z",
+        "candidates": [
+          {
+            "root_cause": "RC_HEATER_RELAY_STUCK_CLOSED",
+            "description": "Survival heater relay welded closed, applying heat continuously",
+            "subsystem": "TCS",
+            "component": "heater",
+            "confidence": 0.32871,
+            "score": 0.0972,
+            "causal_chain": [
+              {
+                "source": "RC_HEATER_RELAY_STUCK_CLOSED",
+                "relation": "CAUSES",
+                "target": "M_HEATER_DUTY_EXCESS",
+                "subsystem": "TCS"
+              },
+              {
+                "source": "M_HEATER_DUTY_EXCESS",
+                "relation": "CAUSES",
+                "target": "S_BATT_TEMP_RISE",
+                "subsystem": "TCS"
+              },
+              {
+                "source": "S_BATT_TEMP_RISE",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "TCS"
+              }
+            ],
+            "symptom": "S_BATT_TEMP_RISE",
+            "channel": "battery_temp",
+            "hops": 2,
+            "recovery_hint": "Cut heater power at the upstream bus switch rather than by relay command",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.15,
+              "path_strength": 0.72,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_CELL_IMBALANCE",
+            "description": "Divergent cell state of charge concentrates current in weak cells",
+            "subsystem": "EPS",
+            "component": "battery",
+            "confidence": 0.310448,
+            "score": 0.0918,
+            "causal_chain": [
+              {
+                "source": "RC_CELL_IMBALANCE",
+                "relation": "CAUSES",
+                "target": "M_CELL_RESISTANCE_RISE",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_CELL_RESISTANCE_RISE",
+                "relation": "CAUSES",
+                "target": "M_JOULE_HEATING_EXCESS",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_JOULE_HEATING_EXCESS",
+                "relation": "CAUSES",
+                "target": "S_BATT_TEMP_RISE",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "S_BATT_TEMP_RISE",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "EPS"
+              }
+            ],
+            "symptom": "S_BATT_TEMP_RISE",
+            "channel": "battery_temp",
+            "hops": 3,
+            "recovery_hint": "Rebalance the pack at reduced charge rate and derate depth of discharge",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.2,
+              "path_strength": 0.51,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_RADIATOR_DEGRADATION",
+            "description": "Loss of radiator emissivity reduces heat rejection capacity",
+            "subsystem": "TCS",
+            "component": "radiator",
+            "confidence": 0.144876,
+            "score": 0.04284,
+            "causal_chain": [
+              {
+                "source": "RC_RADIATOR_DEGRADATION",
+                "relation": "CAUSES",
+                "target": "M_HEAT_REJECTION_LOSS",
+                "subsystem": "TCS"
+              },
+              {
+                "source": "M_HEAT_REJECTION_LOSS",
+                "relation": "CAUSES",
+                "target": "S_BATT_TEMP_RISE",
+                "subsystem": "TCS"
+              },
+              {
+                "source": "S_BATT_TEMP_RISE",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "TCS"
+              }
+            ],
+            "symptom": "S_BATT_TEMP_RISE",
+            "channel": "battery_temp",
+            "hops": 2,
+            "recovery_hint": "Reduce dissipation and bias attitude to improve radiator view factor",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.08,
+              "path_strength": 0.595,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_BMS_FIRMWARE_FAULT",
+            "description": "Charge controller mis-regulates, commanding incorrect current limits",
+            "subsystem": "EPS",
+            "component": "bms",
+            "confidence": 0.120945,
+            "score": 0.03576375,
+            "causal_chain": [
+              {
+                "source": "RC_BMS_FIRMWARE_FAULT",
+                "relation": "CAUSES",
+                "target": "M_CHARGE_CONTROL_ERROR",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_CHARGE_CONTROL_ERROR",
+                "relation": "CAUSES",
+                "target": "M_JOULE_HEATING_EXCESS",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_JOULE_HEATING_EXCESS",
+                "relation": "CAUSES",
+                "target": "S_BATT_TEMP_RISE",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "S_BATT_TEMP_RISE",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "EPS"
+              }
+            ],
+            "symptom": "S_BATT_TEMP_RISE",
+            "channel": "battery_temp",
+            "hops": 3,
+            "recovery_hint": "Reset the BMS to a known-good image after safing the charge path",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.1,
+              "path_strength": 0.397375,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_ECLIPSE_POWER_DEFICIT",
+            "description": "Load exceeds generation through a long eclipse, depleting the pack",
+            "subsystem": "EPS",
+            "component": "solar_array",
+            "confidence": 0.068255,
+            "score": 0.02018298,
+            "causal_chain": [
+              {
+                "source": "RC_ECLIPSE_POWER_DEFICIT",
+                "relation": "CAUSES",
+                "target": "M_BUS_LOAD_EXCESS",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_BUS_LOAD_EXCESS",
+                "relation": "CAUSES",
+                "target": "S_BUS_VOLTAGE_SAG",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "S_BUS_VOLTAGE_SAG",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "EPS"
+              }
+            ],
+            "symptom": "S_BUS_VOLTAGE_SAG",
+            "channel": "battery_voltage",
+            "hops": 2,
+            "recovery_hint": "Shed non-essential loads and enter power-optimised mode until sunlight",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.18,
+              "path_strength": 0.68,
+              "indicates_strength": 0.5,
+              "observation": 0.329787,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_SOLAR_ARRAY_STRING_FAILURE",
+            "description": "One array string open-circuits, cutting available generation",
+            "subsystem": "EPS",
+            "component": "solar_array",
+            "confidence": 0.026766,
+            "score": 0.00791489,
+            "causal_chain": [
+              {
+                "source": "RC_SOLAR_ARRAY_STRING_FAILURE",
+                "relation": "CAUSES",
+                "target": "M_BUS_LOAD_EXCESS",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_BUS_LOAD_EXCESS",
+                "relation": "CAUSES",
+                "target": "S_BUS_VOLTAGE_SAG",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "S_BUS_VOLTAGE_SAG",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "EPS"
+              }
+            ],
+            "symptom": "S_BUS_VOLTAGE_SAG",
+            "channel": "battery_voltage",
+            "hops": 2,
+            "recovery_hint": "Rebalance the load budget against the surviving strings",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.1,
+              "path_strength": 0.48,
+              "indicates_strength": 0.5,
+              "observation": 0.329787,
+              "evidence_multiplier": 1.0
+            }
+          }
+        ],
+        "causal_chain": [
+          {
+            "source": "RC_HEATER_RELAY_STUCK_CLOSED",
+            "relation": "CAUSES",
+            "target": "M_HEATER_DUTY_EXCESS",
+            "subsystem": "TCS"
+          },
+          {
+            "source": "M_HEATER_DUTY_EXCESS",
+            "relation": "CAUSES",
+            "target": "S_BATT_TEMP_RISE",
+            "subsystem": "TCS"
+          },
+          {
+            "source": "S_BATT_TEMP_RISE",
+            "relation": "INDICATES",
+            "target": "BATT_THERMAL",
+            "subsystem": "TCS"
+          }
+        ],
+        "event_log_evidence": [],
+        "similar_incidents": [
+          {
+            "incident_id": "INC-2023-014",
+            "anomaly_type": "BATT_THERMAL",
+            "resolution": "Heater bus switch opened upstream of the welded relay",
+            "similarity": 0.32871
+          }
+        ],
+        "root_cause_summary": "BATT_THERMAL on VYOMA-1 is most consistent with RC_HEATER_RELAY_STUCK_CLOSED in TCS (Survival heater relay welded closed, applying heat continuously), at confidence 0.33 over 2 causal hop(s): RC_HEATER_RELAY_STUCK_CLOSED -> M_HEATER_DUTY_EXCESS -> S_BATT_TEMP_RISE -> BATT_THERMAL. No corroborating event log entries; ranked on physics and priors alone.",
+        "diagnosed": true,
+        "graph_paths_considered": 11
+      }
+    },
+    {
+      "scenario": "battery thermal reported, but voltage and array current lead",
+      "question": "Does which channel fired change the diagnosis?",
+      "expectation": "a power deficit should outrank a thermal fault on these channels",
+      "detection": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "BATT_THERMAL",
+        "confidence": 0.9,
+        "severity": "HIGH",
+        "channel_errors": {
+          "battery_voltage": 0.96,
+          "solar_current": 0.88,
+          "battery_temp": 0.12
+        },
+        "timestamp": "2026-08-17T18:00:00Z",
+        "is_early_warning": false
+      },
+      "event_log": [
+        {
+          "type": "EVENT_LOG",
+          "satellite_id": "VYOMA-1",
+          "timestamp": "2026-08-17T18:00:00Z",
+          "kind": "MODE_CHANGE",
+          "detail": "ECLIPSE entry, orbit 4412"
+        }
+      ],
+      "diagnosis": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "BATT_THERMAL",
+        "timestamp": "2026-08-17T18:00:00Z",
+        "candidates": [
+          {
+            "root_cause": "RC_ECLIPSE_POWER_DEFICIT",
+            "description": "Load exceeds generation through a long eclipse, depleting the pack",
+            "subsystem": "EPS",
+            "component": "solar_array",
+            "confidence": 0.434231,
+            "score": 0.11016,
+            "causal_chain": [
+              {
+                "source": "RC_ECLIPSE_POWER_DEFICIT",
+                "relation": "CAUSES",
+                "target": "M_BUS_LOAD_EXCESS",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_BUS_LOAD_EXCESS",
+                "relation": "CAUSES",
+                "target": "S_BUS_VOLTAGE_SAG",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "S_BUS_VOLTAGE_SAG",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "EPS"
+              }
+            ],
+            "symptom": "S_BUS_VOLTAGE_SAG",
+            "channel": "battery_voltage",
+            "hops": 2,
+            "recovery_hint": "Shed non-essential loads and enter power-optimised mode until sunlight",
+            "event_log_evidence": [
+              {
+                "timestamp": "2026-08-17T18:00:00Z",
+                "kind": "MODE_CHANGE",
+                "detail": "ECLIPSE entry, orbit 4412",
+                "matched_keyword": "ECLIPSE"
+              }
+            ],
+            "score_terms": {
+              "prior": 0.18,
+              "path_strength": 0.68,
+              "indicates_strength": 0.5,
+              "observation": 1.0,
+              "evidence_multiplier": 1.8
+            }
+          },
+          {
+            "root_cause": "RC_CELL_IMBALANCE",
+            "description": "Divergent cell state of charge concentrates current in weak cells",
+            "subsystem": "EPS",
+            "component": "battery",
+            "confidence": 0.189207,
+            "score": 0.048,
+            "causal_chain": [
+              {
+                "source": "RC_CELL_IMBALANCE",
+                "relation": "CAUSES",
+                "target": "M_CELL_RESISTANCE_RISE",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_CELL_RESISTANCE_RISE",
+                "relation": "CAUSES",
+                "target": "S_BUS_VOLTAGE_SAG",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "S_BUS_VOLTAGE_SAG",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "EPS"
+              }
+            ],
+            "symptom": "S_BUS_VOLTAGE_SAG",
+            "channel": "battery_voltage",
+            "hops": 2,
+            "recovery_hint": "Rebalance the pack at reduced charge rate and derate depth of discharge",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.2,
+              "path_strength": 0.48,
+              "indicates_strength": 0.5,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_HEATER_RELAY_STUCK_CLOSED",
+            "description": "Survival heater relay welded closed, applying heat continuously",
+            "subsystem": "TCS",
+            "component": "heater",
+            "confidence": 0.149001,
+            "score": 0.0378,
+            "causal_chain": [
+              {
+                "source": "RC_HEATER_RELAY_STUCK_CLOSED",
+                "relation": "CAUSES",
+                "target": "M_HEATER_DUTY_EXCESS",
+                "subsystem": "TCS"
+              },
+              {
+                "source": "M_HEATER_DUTY_EXCESS",
+                "relation": "CAUSES",
+                "target": "M_BUS_LOAD_EXCESS",
+                "subsystem": "TCS"
+              },
+              {
+                "source": "M_BUS_LOAD_EXCESS",
+                "relation": "CAUSES",
+                "target": "S_BUS_VOLTAGE_SAG",
+                "subsystem": "TCS"
+              },
+              {
+                "source": "S_BUS_VOLTAGE_SAG",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "TCS"
+              }
+            ],
+            "symptom": "S_BUS_VOLTAGE_SAG",
+            "channel": "battery_voltage",
+            "hops": 3,
+            "recovery_hint": "Cut heater power at the upstream bus switch rather than by relay command",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.15,
+              "path_strength": 0.504,
+              "indicates_strength": 0.5,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_BMS_FIRMWARE_FAULT",
+            "description": "Charge controller mis-regulates, commanding incorrect current limits",
+            "subsystem": "EPS",
+            "component": "bms",
+            "confidence": 0.108893,
+            "score": 0.027625,
+            "causal_chain": [
+              {
+                "source": "RC_BMS_FIRMWARE_FAULT",
+                "relation": "CAUSES",
+                "target": "M_CHARGE_CONTROL_ERROR",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "M_CHARGE_CONTROL_ERROR",
+                "relation": "CAUSES",
+                "target": "S_BUS_VOLTAGE_SAG",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "S_BUS_VOLTAGE_SAG",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "EPS"
+              }
+            ],
+            "symptom": "S_BUS_VOLTAGE_SAG",
+            "channel": "battery_voltage",
+            "hops": 2,
+            "recovery_hint": "Reset the BMS to a known-good image after safing the charge path",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.1,
+              "path_strength": 0.5525,
+              "indicates_strength": 0.5,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_SOLAR_ARRAY_STRING_FAILURE",
+            "description": "One array string open-circuits, cutting available generation",
+            "subsystem": "EPS",
+            "component": "solar_array",
+            "confidence": 0.09756,
+            "score": 0.02475,
+            "causal_chain": [
+              {
+                "source": "RC_SOLAR_ARRAY_STRING_FAILURE",
+                "relation": "CAUSES",
+                "target": "S_SOLAR_CURRENT_LOW",
+                "subsystem": "EPS"
+              },
+              {
+                "source": "S_SOLAR_CURRENT_LOW",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "EPS"
+              }
+            ],
+            "symptom": "S_SOLAR_CURRENT_LOW",
+            "channel": "solar_current",
+            "hops": 1,
+            "recovery_hint": "Rebalance the load budget against the surviving strings",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.1,
+              "path_strength": 0.9,
+              "indicates_strength": 0.3,
+              "observation": 0.916667,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_RADIATOR_DEGRADATION",
+            "description": "Loss of radiator emissivity reduces heat rejection capacity",
+            "subsystem": "TCS",
+            "component": "radiator",
+            "confidence": 0.021108,
+            "score": 0.005355,
+            "causal_chain": [
+              {
+                "source": "RC_RADIATOR_DEGRADATION",
+                "relation": "CAUSES",
+                "target": "M_HEAT_REJECTION_LOSS",
+                "subsystem": "TCS"
+              },
+              {
+                "source": "M_HEAT_REJECTION_LOSS",
+                "relation": "CAUSES",
+                "target": "S_BATT_TEMP_RISE",
+                "subsystem": "TCS"
+              },
+              {
+                "source": "S_BATT_TEMP_RISE",
+                "relation": "INDICATES",
+                "target": "BATT_THERMAL",
+                "subsystem": "TCS"
+              }
+            ],
+            "symptom": "S_BATT_TEMP_RISE",
+            "channel": "battery_temp",
+            "hops": 2,
+            "recovery_hint": "Reduce dissipation and bias attitude to improve radiator view factor",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.08,
+              "path_strength": 0.595,
+              "indicates_strength": 0.9,
+              "observation": 0.125,
+              "evidence_multiplier": 1.0
+            }
+          }
+        ],
+        "causal_chain": [
+          {
+            "source": "RC_ECLIPSE_POWER_DEFICIT",
+            "relation": "CAUSES",
+            "target": "M_BUS_LOAD_EXCESS",
+            "subsystem": "EPS"
+          },
+          {
+            "source": "M_BUS_LOAD_EXCESS",
+            "relation": "CAUSES",
+            "target": "S_BUS_VOLTAGE_SAG",
+            "subsystem": "EPS"
+          },
+          {
+            "source": "S_BUS_VOLTAGE_SAG",
+            "relation": "INDICATES",
+            "target": "BATT_THERMAL",
+            "subsystem": "EPS"
+          }
+        ],
+        "event_log_evidence": [
+          {
+            "timestamp": "2026-08-17T18:00:00Z",
+            "kind": "MODE_CHANGE",
+            "detail": "ECLIPSE entry, orbit 4412",
+            "matched_keyword": "ECLIPSE"
+          }
+        ],
+        "similar_incidents": [
+          {
+            "incident_id": "INC-2024-003",
+            "anomaly_type": "BATT_THERMAL",
+            "resolution": "Non-essential loads shed for the remainder of the eclipse",
+            "similarity": 0.434231
+          }
+        ],
+        "root_cause_summary": "BATT_THERMAL on VYOMA-1 is most consistent with RC_ECLIPSE_POWER_DEFICIT in EPS (Load exceeds generation through a long eclipse, depleting the pack), at confidence 0.43 over 2 causal hop(s): RC_ECLIPSE_POWER_DEFICIT -> M_BUS_LOAD_EXCESS -> S_BUS_VOLTAGE_SAG -> BATT_THERMAL. Corroborated by 1 event log entry.",
+        "diagnosed": true,
+        "graph_paths_considered": 11
+      }
+    },
+    {
+      "scenario": "attitude drift with wheel saturation",
+      "question": "Is a multi-hop mechanical chain recovered end to end?",
+      "expectation": "bearing wear -> friction rise -> saturation, with the log agreeing",
+      "detection": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "ADCS_DRIFT",
+        "confidence": 0.9,
+        "severity": "HIGH",
+        "channel_errors": {
+          "reaction_wheel_rpm": 0.97,
+          "attitude_error": 0.72
+        },
+        "timestamp": "2026-08-17T18:00:00Z",
+        "is_early_warning": false
+      },
+      "event_log": [
+        {
+          "type": "EVENT_LOG",
+          "satellite_id": "VYOMA-1",
+          "timestamp": "2026-08-17T18:00:00Z",
+          "kind": "CMD_FAILED",
+          "detail": "WHEEL_3 torque command rejected, speed at limit"
+        },
+        {
+          "type": "EVENT_LOG",
+          "satellite_id": "VYOMA-1",
+          "timestamp": "2026-08-17T18:00:00Z",
+          "kind": "MODE_CHANGE",
+          "detail": "MOMENTUM_OFFLOAD to magnetorquers requested"
+        }
+      ],
+      "diagnosis": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "ADCS_DRIFT",
+        "timestamp": "2026-08-17T18:00:00Z",
+        "candidates": [
+          {
+            "root_cause": "RC_WHEEL_BEARING_DEGRADATION",
+            "description": "Bearing wear raises friction torque and drives the wheel toward saturation",
+            "subsystem": "ADCS",
+            "component": "reaction_wheel",
+            "confidence": 0.677398,
+            "score": 0.2142,
+            "causal_chain": [
+              {
+                "source": "RC_WHEEL_BEARING_DEGRADATION",
+                "relation": "CAUSES",
+                "target": "M_WHEEL_FRICTION_RISE",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_WHEEL_FRICTION_RISE",
+                "relation": "CAUSES",
+                "target": "S_WHEEL_RPM_SATURATION",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "S_WHEEL_RPM_SATURATION",
+                "relation": "INDICATES",
+                "target": "ADCS_DRIFT",
+                "subsystem": "ADCS"
+              }
+            ],
+            "symptom": "S_WHEEL_RPM_SATURATION",
+            "channel": "reaction_wheel_rpm",
+            "hops": 2,
+            "recovery_hint": "Offload momentum to magnetorquers and retire the wheel from fine control",
+            "event_log_evidence": [
+              {
+                "timestamp": "2026-08-17T18:00:00Z",
+                "kind": "CMD_FAILED",
+                "detail": "WHEEL_3 torque command rejected, speed at limit",
+                "matched_keyword": "WHEEL"
+              },
+              {
+                "timestamp": "2026-08-17T18:00:00Z",
+                "kind": "MODE_CHANGE",
+                "detail": "MOMENTUM_OFFLOAD to magnetorquers requested",
+                "matched_keyword": "OFFLOAD"
+              }
+            ],
+            "score_terms": {
+              "prior": 0.18,
+              "path_strength": 0.68,
+              "indicates_strength": 0.7,
+              "observation": 1.0,
+              "evidence_multiplier": 2.5
+            }
+          },
+          {
+            "root_cause": "RC_STAR_TRACKER_BLINDING",
+            "description": "Sun or Earth limb intrusion invalidates the attitude solution",
+            "subsystem": "ADCS",
+            "component": "star_tracker",
+            "confidence": 0.182533,
+            "score": 0.05771876,
+            "causal_chain": [
+              {
+                "source": "RC_STAR_TRACKER_BLINDING",
+                "relation": "CAUSES",
+                "target": "M_ATTITUDE_KNOWLEDGE_ERROR",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_ATTITUDE_KNOWLEDGE_ERROR",
+                "relation": "CAUSES",
+                "target": "S_ATTITUDE_ERROR_GROWTH",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "S_ATTITUDE_ERROR_GROWTH",
+                "relation": "INDICATES",
+                "target": "ADCS_DRIFT",
+                "subsystem": "ADCS"
+              }
+            ],
+            "symptom": "S_ATTITUDE_ERROR_GROWTH",
+            "channel": "attitude_error",
+            "hops": 2,
+            "recovery_hint": "Switch to the redundant head and propagate on gyros through the intrusion",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.12,
+              "path_strength": 0.72,
+              "indicates_strength": 0.9,
+              "observation": 0.742268,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_MAGNETORQUER_SATURATION",
+            "description": "Torque rods cannot deliver commanded torque in a weak field region",
+            "subsystem": "ADCS",
+            "component": "magnetorquer",
+            "confidence": 0.086196,
+            "score": 0.02725608,
+            "causal_chain": [
+              {
+                "source": "RC_MAGNETORQUER_SATURATION",
+                "relation": "CAUSES",
+                "target": "M_CONTROL_AUTHORITY_LOSS",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_CONTROL_AUTHORITY_LOSS",
+                "relation": "CAUSES",
+                "target": "S_ATTITUDE_ERROR_GROWTH",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "S_ATTITUDE_ERROR_GROWTH",
+                "relation": "INDICATES",
+                "target": "ADCS_DRIFT",
+                "subsystem": "ADCS"
+              }
+            ],
+            "symptom": "S_ATTITUDE_ERROR_GROWTH",
+            "channel": "attitude_error",
+            "hops": 2,
+            "recovery_hint": "Defer momentum management to a higher field region of the orbit",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.08,
+              "path_strength": 0.51,
+              "indicates_strength": 0.9,
+              "observation": 0.742268,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_SEU_IN_ADCS_CONTROLLER",
+            "description": "Radiation-induced bit flip corrupts control gains or state",
+            "subsystem": "OBC",
+            "component": "obc",
+            "confidence": 0.053873,
+            "score": 0.01703505,
+            "causal_chain": [
+              {
+                "source": "RC_SEU_IN_ADCS_CONTROLLER",
+                "relation": "CAUSES",
+                "target": "M_CONTROL_AUTHORITY_LOSS",
+                "subsystem": "OBC"
+              },
+              {
+                "source": "M_CONTROL_AUTHORITY_LOSS",
+                "relation": "CAUSES",
+                "target": "S_ATTITUDE_ERROR_GROWTH",
+                "subsystem": "OBC"
+              },
+              {
+                "source": "S_ATTITUDE_ERROR_GROWTH",
+                "relation": "INDICATES",
+                "target": "ADCS_DRIFT",
+                "subsystem": "OBC"
+              }
+            ],
+            "symptom": "S_ATTITUDE_ERROR_GROWTH",
+            "channel": "attitude_error",
+            "hops": 2,
+            "recovery_hint": "Reload the control law and scrub memory after a controller reset",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.06,
+              "path_strength": 0.425,
+              "indicates_strength": 0.9,
+              "observation": 0.742268,
+              "evidence_multiplier": 1.0
+            }
+          }
+        ],
+        "causal_chain": [
+          {
+            "source": "RC_WHEEL_BEARING_DEGRADATION",
+            "relation": "CAUSES",
+            "target": "M_WHEEL_FRICTION_RISE",
+            "subsystem": "ADCS"
+          },
+          {
+            "source": "M_WHEEL_FRICTION_RISE",
+            "relation": "CAUSES",
+            "target": "S_WHEEL_RPM_SATURATION",
+            "subsystem": "ADCS"
+          },
+          {
+            "source": "S_WHEEL_RPM_SATURATION",
+            "relation": "INDICATES",
+            "target": "ADCS_DRIFT",
+            "subsystem": "ADCS"
+          }
+        ],
+        "event_log_evidence": [
+          {
+            "timestamp": "2026-08-17T18:00:00Z",
+            "kind": "CMD_FAILED",
+            "detail": "WHEEL_3 torque command rejected, speed at limit",
+            "matched_keyword": "WHEEL"
+          },
+          {
+            "timestamp": "2026-08-17T18:00:00Z",
+            "kind": "MODE_CHANGE",
+            "detail": "MOMENTUM_OFFLOAD to magnetorquers requested",
+            "matched_keyword": "OFFLOAD"
+          }
+        ],
+        "similar_incidents": [
+          {
+            "incident_id": "INC-2024-019",
+            "anomaly_type": "ADCS_DRIFT",
+            "resolution": "Momentum offloaded to torque rods; wheel removed from fine pointing",
+            "similarity": 0.677398
+          }
+        ],
+        "root_cause_summary": "ADCS_DRIFT on VYOMA-1 is most consistent with RC_WHEEL_BEARING_DEGRADATION in ADCS (Bearing wear raises friction torque and drives the wheel toward saturation), at confidence 0.68 over 2 causal hop(s): RC_WHEEL_BEARING_DEGRADATION -> M_WHEEL_FRICTION_RISE -> S_WHEEL_RPM_SATURATION -> ADCS_DRIFT. Corroborated by 2 event log entries.",
+        "diagnosed": true,
+        "graph_paths_considered": 6
+      }
+    },
+    {
+      "scenario": "attitude drift with no wheel involvement",
+      "question": "Does a sensing fault outrank an actuator fault on the same anomaly?",
+      "expectation": "tracker blinding should lead when the wheel channel is quiet",
+      "detection": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "ADCS_DRIFT",
+        "confidence": 0.9,
+        "severity": "HIGH",
+        "channel_errors": {
+          "attitude_error": 0.93
+        },
+        "timestamp": "2026-08-17T18:00:00Z",
+        "is_early_warning": false
+      },
+      "event_log": [
+        {
+          "type": "EVENT_LOG",
+          "satellite_id": "VYOMA-1",
+          "timestamp": "2026-08-17T18:00:00Z",
+          "kind": "MODE_CHANGE",
+          "detail": "STAR_TRACKER_A reports SUN_INTRUSION in field of view"
+        }
+      ],
+      "diagnosis": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "ADCS_DRIFT",
+        "timestamp": "2026-08-17T18:00:00Z",
+        "candidates": [
+          {
+            "root_cause": "RC_STAR_TRACKER_BLINDING",
+            "description": "Sun or Earth limb intrusion invalidates the attitude solution",
+            "subsystem": "ADCS",
+            "component": "star_tracker",
+            "confidence": 0.523422,
+            "score": 0.15552,
+            "causal_chain": [
+              {
+                "source": "RC_STAR_TRACKER_BLINDING",
+                "relation": "CAUSES",
+                "target": "M_ATTITUDE_KNOWLEDGE_ERROR",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_ATTITUDE_KNOWLEDGE_ERROR",
+                "relation": "CAUSES",
+                "target": "S_ATTITUDE_ERROR_GROWTH",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "S_ATTITUDE_ERROR_GROWTH",
+                "relation": "INDICATES",
+                "target": "ADCS_DRIFT",
+                "subsystem": "ADCS"
+              }
+            ],
+            "symptom": "S_ATTITUDE_ERROR_GROWTH",
+            "channel": "attitude_error",
+            "hops": 2,
+            "recovery_hint": "Switch to the redundant head and propagate on gyros through the intrusion",
+            "event_log_evidence": [
+              {
+                "timestamp": "2026-08-17T18:00:00Z",
+                "kind": "MODE_CHANGE",
+                "detail": "STAR_TRACKER_A reports SUN_INTRUSION in field of view",
+                "matched_keyword": "STAR_TRACKER"
+              }
+            ],
+            "score_terms": {
+              "prior": 0.12,
+              "path_strength": 0.72,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 2.0
+            }
+          },
+          {
+            "root_cause": "RC_WHEEL_BEARING_DEGRADATION",
+            "description": "Bearing wear raises friction torque and drives the wheel toward saturation",
+            "subsystem": "ADCS",
+            "component": "reaction_wheel",
+            "confidence": 0.275751,
+            "score": 0.0819315,
+            "causal_chain": [
+              {
+                "source": "RC_WHEEL_BEARING_DEGRADATION",
+                "relation": "CAUSES",
+                "target": "M_WHEEL_FRICTION_RISE",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_WHEEL_FRICTION_RISE",
+                "relation": "CAUSES",
+                "target": "M_CONTROL_AUTHORITY_LOSS",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_CONTROL_AUTHORITY_LOSS",
+                "relation": "CAUSES",
+                "target": "S_ATTITUDE_ERROR_GROWTH",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "S_ATTITUDE_ERROR_GROWTH",
+                "relation": "INDICATES",
+                "target": "ADCS_DRIFT",
+                "subsystem": "ADCS"
+              }
+            ],
+            "symptom": "S_ATTITUDE_ERROR_GROWTH",
+            "channel": "attitude_error",
+            "hops": 3,
+            "recovery_hint": "Offload momentum to magnetorquers and retire the wheel from fine control",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.18,
+              "path_strength": 0.50575,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_MAGNETORQUER_SATURATION",
+            "description": "Torque rods cannot deliver commanded torque in a weak field region",
+            "subsystem": "ADCS",
+            "component": "magnetorquer",
+            "confidence": 0.123586,
+            "score": 0.03672,
+            "causal_chain": [
+              {
+                "source": "RC_MAGNETORQUER_SATURATION",
+                "relation": "CAUSES",
+                "target": "M_CONTROL_AUTHORITY_LOSS",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_CONTROL_AUTHORITY_LOSS",
+                "relation": "CAUSES",
+                "target": "S_ATTITUDE_ERROR_GROWTH",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "S_ATTITUDE_ERROR_GROWTH",
+                "relation": "INDICATES",
+                "target": "ADCS_DRIFT",
+                "subsystem": "ADCS"
+              }
+            ],
+            "symptom": "S_ATTITUDE_ERROR_GROWTH",
+            "channel": "attitude_error",
+            "hops": 2,
+            "recovery_hint": "Defer momentum management to a higher field region of the orbit",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.08,
+              "path_strength": 0.51,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_SEU_IN_ADCS_CONTROLLER",
+            "description": "Radiation-induced bit flip corrupts control gains or state",
+            "subsystem": "OBC",
+            "component": "obc",
+            "confidence": 0.077241,
+            "score": 0.02295,
+            "causal_chain": [
+              {
+                "source": "RC_SEU_IN_ADCS_CONTROLLER",
+                "relation": "CAUSES",
+                "target": "M_CONTROL_AUTHORITY_LOSS",
+                "subsystem": "OBC"
+              },
+              {
+                "source": "M_CONTROL_AUTHORITY_LOSS",
+                "relation": "CAUSES",
+                "target": "S_ATTITUDE_ERROR_GROWTH",
+                "subsystem": "OBC"
+              },
+              {
+                "source": "S_ATTITUDE_ERROR_GROWTH",
+                "relation": "INDICATES",
+                "target": "ADCS_DRIFT",
+                "subsystem": "OBC"
+              }
+            ],
+            "symptom": "S_ATTITUDE_ERROR_GROWTH",
+            "channel": "attitude_error",
+            "hops": 2,
+            "recovery_hint": "Reload the control law and scrub memory after a controller reset",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.06,
+              "path_strength": 0.425,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          }
+        ],
+        "causal_chain": [
+          {
+            "source": "RC_STAR_TRACKER_BLINDING",
+            "relation": "CAUSES",
+            "target": "M_ATTITUDE_KNOWLEDGE_ERROR",
+            "subsystem": "ADCS"
+          },
+          {
+            "source": "M_ATTITUDE_KNOWLEDGE_ERROR",
+            "relation": "CAUSES",
+            "target": "S_ATTITUDE_ERROR_GROWTH",
+            "subsystem": "ADCS"
+          },
+          {
+            "source": "S_ATTITUDE_ERROR_GROWTH",
+            "relation": "INDICATES",
+            "target": "ADCS_DRIFT",
+            "subsystem": "ADCS"
+          }
+        ],
+        "event_log_evidence": [
+          {
+            "timestamp": "2026-08-17T18:00:00Z",
+            "kind": "MODE_CHANGE",
+            "detail": "STAR_TRACKER_A reports SUN_INTRUSION in field of view",
+            "matched_keyword": "STAR_TRACKER"
+          }
+        ],
+        "similar_incidents": [
+          {
+            "incident_id": "INC-2024-027",
+            "anomaly_type": "ADCS_DRIFT",
+            "resolution": "Switched to redundant head and propagated on gyros through intrusion",
+            "similarity": 0.523422
+          }
+        ],
+        "root_cause_summary": "ADCS_DRIFT on VYOMA-1 is most consistent with RC_STAR_TRACKER_BLINDING in ADCS (Sun or Earth limb intrusion invalidates the attitude solution), at confidence 0.52 over 2 causal hop(s): RC_STAR_TRACKER_BLINDING -> M_ATTITUDE_KNOWLEDGE_ERROR -> S_ATTITUDE_ERROR_GROWTH -> ADCS_DRIFT. Corroborated by 1 event log entry.",
+        "diagnosed": true,
+        "graph_paths_considered": 6
+      }
+    },
+    {
+      "scenario": "comms degraded, antenna command rejected",
+      "question": "Does the obvious comms fault lead when the log names it?",
+      "expectation": "antenna pointing should lead",
+      "detection": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "COMMS_DEGRADE",
+        "confidence": 0.9,
+        "severity": "HIGH",
+        "channel_errors": {
+          "comms_snr": 0.91
+        },
+        "timestamp": "2026-08-17T18:00:00Z",
+        "is_early_warning": false
+      },
+      "event_log": [
+        {
+          "type": "EVENT_LOG",
+          "satellite_id": "VYOMA-1",
+          "timestamp": "2026-08-17T18:00:00Z",
+          "kind": "CMD_FAILED",
+          "detail": "ANTENNA gimbal slew rejected: limit switch active"
+        }
+      ],
+      "diagnosis": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "COMMS_DEGRADE",
+        "timestamp": "2026-08-17T18:00:00Z",
+        "candidates": [
+          {
+            "root_cause": "RC_ANTENNA_POINTING_ERROR",
+            "description": "Antenna boresight is offset from the ground station vector",
+            "subsystem": "COMM",
+            "component": "antenna",
+            "confidence": 0.581145,
+            "score": 0.20655,
+            "causal_chain": [
+              {
+                "source": "RC_ANTENNA_POINTING_ERROR",
+                "relation": "CAUSES",
+                "target": "M_ANTENNA_BORESIGHT_OFFSET",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "M_ANTENNA_BORESIGHT_OFFSET",
+                "relation": "CAUSES",
+                "target": "S_SNR_DEGRADATION",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "S_SNR_DEGRADATION",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "COMM"
+              }
+            ],
+            "symptom": "S_SNR_DEGRADATION",
+            "channel": "comms_snr",
+            "hops": 2,
+            "recovery_hint": "Recompute the pointing vector and re-slew the antenna gimbal",
+            "event_log_evidence": [
+              {
+                "timestamp": "2026-08-17T18:00:00Z",
+                "kind": "CMD_FAILED",
+                "detail": "ANTENNA gimbal slew rejected: limit switch active",
+                "matched_keyword": "ANTENNA"
+              }
+            ],
+            "score_terms": {
+              "prior": 0.15,
+              "path_strength": 0.765,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 2.0
+            }
+          },
+          {
+            "root_cause": "RC_TRANSPONDER_TWTA_DEGRADATION",
+            "description": "Travelling wave tube output power falls, reducing link margin",
+            "subsystem": "COMM",
+            "component": "transponder",
+            "confidence": 0.172191,
+            "score": 0.0612,
+            "causal_chain": [
+              {
+                "source": "RC_TRANSPONDER_TWTA_DEGRADATION",
+                "relation": "CAUSES",
+                "target": "M_RF_CHAIN_GAIN_LOSS",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "M_RF_CHAIN_GAIN_LOSS",
+                "relation": "CAUSES",
+                "target": "S_SNR_DEGRADATION",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "S_SNR_DEGRADATION",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "COMM"
+              }
+            ],
+            "symptom": "S_SNR_DEGRADATION",
+            "channel": "comms_snr",
+            "hops": 2,
+            "recovery_hint": "Switch to the redundant transponder chain and lower the data rate",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.1,
+              "path_strength": 0.68,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_STAR_TRACKER_BLINDING",
+            "description": "Sun or Earth limb intrusion invalidates the attitude solution",
+            "subsystem": "ADCS",
+            "component": "star_tracker",
+            "confidence": 0.139475,
+            "score": 0.049572,
+            "causal_chain": [
+              {
+                "source": "RC_STAR_TRACKER_BLINDING",
+                "relation": "CAUSES",
+                "target": "M_ATTITUDE_KNOWLEDGE_ERROR",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_ATTITUDE_KNOWLEDGE_ERROR",
+                "relation": "CAUSES",
+                "target": "M_ANTENNA_BORESIGHT_OFFSET",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_ANTENNA_BORESIGHT_OFFSET",
+                "relation": "CAUSES",
+                "target": "S_SNR_DEGRADATION",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "S_SNR_DEGRADATION",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "ADCS"
+              }
+            ],
+            "symptom": "S_SNR_DEGRADATION",
+            "channel": "comms_snr",
+            "hops": 3,
+            "recovery_hint": "Switch to the redundant head and propagate on gyros through the intrusion",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.12,
+              "path_strength": 0.459,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_UPLINK_INTERFERENCE",
+            "description": "External RF interference raises the noise floor at the receiver",
+            "subsystem": "COMM",
+            "component": "antenna",
+            "confidence": 0.056722,
+            "score": 0.02016,
+            "causal_chain": [
+              {
+                "source": "RC_UPLINK_INTERFERENCE",
+                "relation": "CAUSES",
+                "target": "M_RF_CHAIN_GAIN_LOSS",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "M_RF_CHAIN_GAIN_LOSS",
+                "relation": "CAUSES",
+                "target": "S_SNR_DEGRADATION",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "S_SNR_DEGRADATION",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "COMM"
+              }
+            ],
+            "symptom": "S_SNR_DEGRADATION",
+            "channel": "comms_snr",
+            "hops": 2,
+            "recovery_hint": "Coordinate a frequency change with the ground segment",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.07,
+              "path_strength": 0.32,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_SEU_IN_ADCS_CONTROLLER",
+            "description": "Radiation-induced bit flip corrupts control gains or state",
+            "subsystem": "OBC",
+            "component": "obc",
+            "confidence": 0.030994,
+            "score": 0.011016,
+            "causal_chain": [
+              {
+                "source": "RC_SEU_IN_ADCS_CONTROLLER",
+                "relation": "CAUSES",
+                "target": "M_ATTITUDE_KNOWLEDGE_ERROR",
+                "subsystem": "OBC"
+              },
+              {
+                "source": "M_ATTITUDE_KNOWLEDGE_ERROR",
+                "relation": "CAUSES",
+                "target": "M_ANTENNA_BORESIGHT_OFFSET",
+                "subsystem": "OBC"
+              },
+              {
+                "source": "M_ANTENNA_BORESIGHT_OFFSET",
+                "relation": "CAUSES",
+                "target": "S_SNR_DEGRADATION",
+                "subsystem": "OBC"
+              },
+              {
+                "source": "S_SNR_DEGRADATION",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "OBC"
+              }
+            ],
+            "symptom": "S_SNR_DEGRADATION",
+            "channel": "comms_snr",
+            "hops": 3,
+            "recovery_hint": "Reload the control law and scrub memory after a controller reset",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.06,
+              "path_strength": 0.204,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_WHEEL_BEARING_DEGRADATION",
+            "description": "Bearing wear raises friction torque and drives the wheel toward saturation",
+            "subsystem": "ADCS",
+            "component": "reaction_wheel",
+            "confidence": 0.013447,
+            "score": 0.00477934,
+            "causal_chain": [
+              {
+                "source": "RC_WHEEL_BEARING_DEGRADATION",
+                "relation": "CAUSES",
+                "target": "M_WHEEL_FRICTION_RISE",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_WHEEL_FRICTION_RISE",
+                "relation": "CAUSES",
+                "target": "M_CONTROL_AUTHORITY_LOSS",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_CONTROL_AUTHORITY_LOSS",
+                "relation": "CAUSES",
+                "target": "S_ATTITUDE_ERROR_GROWTH",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "S_ATTITUDE_ERROR_GROWTH",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "ADCS"
+              }
+            ],
+            "symptom": "S_ATTITUDE_ERROR_GROWTH",
+            "channel": "attitude_error",
+            "hops": 3,
+            "recovery_hint": "Offload momentum to magnetorquers and retire the wheel from fine control",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.18,
+              "path_strength": 0.50575,
+              "indicates_strength": 0.35,
+              "observation": 0.15,
+              "evidence_multiplier": 1.0
+            }
+          }
+        ],
+        "causal_chain": [
+          {
+            "source": "RC_ANTENNA_POINTING_ERROR",
+            "relation": "CAUSES",
+            "target": "M_ANTENNA_BORESIGHT_OFFSET",
+            "subsystem": "COMM"
+          },
+          {
+            "source": "M_ANTENNA_BORESIGHT_OFFSET",
+            "relation": "CAUSES",
+            "target": "S_SNR_DEGRADATION",
+            "subsystem": "COMM"
+          },
+          {
+            "source": "S_SNR_DEGRADATION",
+            "relation": "INDICATES",
+            "target": "COMMS_DEGRADE",
+            "subsystem": "COMM"
+          }
+        ],
+        "event_log_evidence": [
+          {
+            "timestamp": "2026-08-17T18:00:00Z",
+            "kind": "CMD_FAILED",
+            "detail": "ANTENNA gimbal slew rejected: limit switch active",
+            "matched_keyword": "ANTENNA"
+          }
+        ],
+        "similar_incidents": [
+          {
+            "incident_id": "INC-2024-052",
+            "anomaly_type": "COMMS_DEGRADE",
+            "resolution": "Pointing vector recomputed after an ephemeris update and antenna re-slewed",
+            "similarity": 0.581145
+          }
+        ],
+        "root_cause_summary": "COMMS_DEGRADE on VYOMA-1 is most consistent with RC_ANTENNA_POINTING_ERROR in COMM (Antenna boresight is offset from the ground station vector), at confidence 0.58 over 2 causal hop(s): RC_ANTENNA_POINTING_ERROR -> M_ANTENNA_BORESIGHT_OFFSET -> S_SNR_DEGRADATION -> COMMS_DEGRADE. Corroborated by 1 event log entry.",
+        "diagnosed": true,
+        "graph_paths_considered": 10
+      }
+    },
+    {
+      "scenario": "comms degraded with attitude anomalous, silent log",
+      "question": "On physics alone, which cause leads a cross-subsystem case?",
+      "expectation": "the direct COMM fault should lead: its chain to the symptom is shorter and stronger than the route in from ADCS",
+      "detection": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "COMMS_DEGRADE",
+        "confidence": 0.9,
+        "severity": "HIGH",
+        "channel_errors": {
+          "comms_snr": 0.89,
+          "attitude_error": 0.83
+        },
+        "timestamp": "2026-08-17T18:00:00Z",
+        "is_early_warning": false
+      },
+      "event_log": [],
+      "diagnosis": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "COMMS_DEGRADE",
+        "timestamp": "2026-08-17T18:00:00Z",
+        "candidates": [
+          {
+            "root_cause": "RC_ANTENNA_POINTING_ERROR",
+            "description": "Antenna boresight is offset from the ground station vector",
+            "subsystem": "COMM",
+            "component": "antenna",
+            "confidence": 0.358277,
+            "score": 0.103275,
+            "causal_chain": [
+              {
+                "source": "RC_ANTENNA_POINTING_ERROR",
+                "relation": "CAUSES",
+                "target": "M_ANTENNA_BORESIGHT_OFFSET",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "M_ANTENNA_BORESIGHT_OFFSET",
+                "relation": "CAUSES",
+                "target": "S_SNR_DEGRADATION",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "S_SNR_DEGRADATION",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "COMM"
+              }
+            ],
+            "symptom": "S_SNR_DEGRADATION",
+            "channel": "comms_snr",
+            "hops": 2,
+            "recovery_hint": "Recompute the pointing vector and re-slew the antenna gimbal",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.15,
+              "path_strength": 0.765,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_TRANSPONDER_TWTA_DEGRADATION",
+            "description": "Travelling wave tube output power falls, reducing link margin",
+            "subsystem": "COMM",
+            "component": "transponder",
+            "confidence": 0.212312,
+            "score": 0.0612,
+            "causal_chain": [
+              {
+                "source": "RC_TRANSPONDER_TWTA_DEGRADATION",
+                "relation": "CAUSES",
+                "target": "M_RF_CHAIN_GAIN_LOSS",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "M_RF_CHAIN_GAIN_LOSS",
+                "relation": "CAUSES",
+                "target": "S_SNR_DEGRADATION",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "S_SNR_DEGRADATION",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "COMM"
+              }
+            ],
+            "symptom": "S_SNR_DEGRADATION",
+            "channel": "comms_snr",
+            "hops": 2,
+            "recovery_hint": "Switch to the redundant transponder chain and lower the data rate",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.1,
+              "path_strength": 0.68,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_STAR_TRACKER_BLINDING",
+            "description": "Sun or Earth limb intrusion invalidates the attitude solution",
+            "subsystem": "ADCS",
+            "component": "star_tracker",
+            "confidence": 0.171973,
+            "score": 0.049572,
+            "causal_chain": [
+              {
+                "source": "RC_STAR_TRACKER_BLINDING",
+                "relation": "CAUSES",
+                "target": "M_ATTITUDE_KNOWLEDGE_ERROR",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_ATTITUDE_KNOWLEDGE_ERROR",
+                "relation": "CAUSES",
+                "target": "M_ANTENNA_BORESIGHT_OFFSET",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_ANTENNA_BORESIGHT_OFFSET",
+                "relation": "CAUSES",
+                "target": "S_SNR_DEGRADATION",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "S_SNR_DEGRADATION",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "ADCS"
+              }
+            ],
+            "symptom": "S_SNR_DEGRADATION",
+            "channel": "comms_snr",
+            "hops": 3,
+            "recovery_hint": "Switch to the redundant head and propagate on gyros through the intrusion",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.12,
+              "path_strength": 0.459,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_WHEEL_BEARING_DEGRADATION",
+            "description": "Bearing wear raises friction torque and drives the wheel toward saturation",
+            "subsystem": "ADCS",
+            "component": "reaction_wheel",
+            "confidence": 0.103083,
+            "score": 0.02971423,
+            "causal_chain": [
+              {
+                "source": "RC_WHEEL_BEARING_DEGRADATION",
+                "relation": "CAUSES",
+                "target": "M_WHEEL_FRICTION_RISE",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_WHEEL_FRICTION_RISE",
+                "relation": "CAUSES",
+                "target": "M_CONTROL_AUTHORITY_LOSS",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_CONTROL_AUTHORITY_LOSS",
+                "relation": "CAUSES",
+                "target": "S_ATTITUDE_ERROR_GROWTH",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "S_ATTITUDE_ERROR_GROWTH",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "ADCS"
+              }
+            ],
+            "symptom": "S_ATTITUDE_ERROR_GROWTH",
+            "channel": "attitude_error",
+            "hops": 3,
+            "recovery_hint": "Offload momentum to magnetorquers and retire the wheel from fine control",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.18,
+              "path_strength": 0.50575,
+              "indicates_strength": 0.35,
+              "observation": 0.932584,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_UPLINK_INTERFERENCE",
+            "description": "External RF interference raises the noise floor at the receiver",
+            "subsystem": "COMM",
+            "component": "antenna",
+            "confidence": 0.069938,
+            "score": 0.02016,
+            "causal_chain": [
+              {
+                "source": "RC_UPLINK_INTERFERENCE",
+                "relation": "CAUSES",
+                "target": "M_RF_CHAIN_GAIN_LOSS",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "M_RF_CHAIN_GAIN_LOSS",
+                "relation": "CAUSES",
+                "target": "S_SNR_DEGRADATION",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "S_SNR_DEGRADATION",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "COMM"
+              }
+            ],
+            "symptom": "S_SNR_DEGRADATION",
+            "channel": "comms_snr",
+            "hops": 2,
+            "recovery_hint": "Coordinate a frequency change with the ground segment",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.07,
+              "path_strength": 0.32,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_MAGNETORQUER_SATURATION",
+            "description": "Torque rods cannot deliver commanded torque in a weak field region",
+            "subsystem": "ADCS",
+            "component": "magnetorquer",
+            "confidence": 0.0462,
+            "score": 0.0133173,
+            "causal_chain": [
+              {
+                "source": "RC_MAGNETORQUER_SATURATION",
+                "relation": "CAUSES",
+                "target": "M_CONTROL_AUTHORITY_LOSS",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_CONTROL_AUTHORITY_LOSS",
+                "relation": "CAUSES",
+                "target": "S_ATTITUDE_ERROR_GROWTH",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "S_ATTITUDE_ERROR_GROWTH",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "ADCS"
+              }
+            ],
+            "symptom": "S_ATTITUDE_ERROR_GROWTH",
+            "channel": "attitude_error",
+            "hops": 2,
+            "recovery_hint": "Defer momentum management to a higher field region of the orbit",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.08,
+              "path_strength": 0.51,
+              "indicates_strength": 0.35,
+              "observation": 0.932584,
+              "evidence_multiplier": 1.0
+            }
+          }
+        ],
+        "causal_chain": [
+          {
+            "source": "RC_ANTENNA_POINTING_ERROR",
+            "relation": "CAUSES",
+            "target": "M_ANTENNA_BORESIGHT_OFFSET",
+            "subsystem": "COMM"
+          },
+          {
+            "source": "M_ANTENNA_BORESIGHT_OFFSET",
+            "relation": "CAUSES",
+            "target": "S_SNR_DEGRADATION",
+            "subsystem": "COMM"
+          },
+          {
+            "source": "S_SNR_DEGRADATION",
+            "relation": "INDICATES",
+            "target": "COMMS_DEGRADE",
+            "subsystem": "COMM"
+          }
+        ],
+        "event_log_evidence": [],
+        "similar_incidents": [
+          {
+            "incident_id": "INC-2024-052",
+            "anomaly_type": "COMMS_DEGRADE",
+            "resolution": "Pointing vector recomputed after an ephemeris update and antenna re-slewed",
+            "similarity": 0.358277
+          }
+        ],
+        "root_cause_summary": "COMMS_DEGRADE on VYOMA-1 is most consistent with RC_ANTENNA_POINTING_ERROR in COMM (Antenna boresight is offset from the ground station vector), at confidence 0.36 over 2 causal hop(s): RC_ANTENNA_POINTING_ERROR -> M_ANTENNA_BORESIGHT_OFFSET -> S_SNR_DEGRADATION -> COMMS_DEGRADE. No corroborating event log entries; ranked on physics and priors alone.",
+        "diagnosed": true,
+        "graph_paths_considered": 10
+      }
+    },
+    {
+      "scenario": "comms degraded, but the log implicates the star tracker",
+      "question": "Can corroboration attribute a COMM symptom to an ADCS root cause?",
+      "expectation": "two independent log signatures should overturn the direct COMM fault and surface the three-hop chain attitude knowledge error -> boresight offset -> SNR loss, which a per-subsystem rule table cannot express at all",
+      "detection": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "COMMS_DEGRADE",
+        "confidence": 0.9,
+        "severity": "HIGH",
+        "channel_errors": {
+          "comms_snr": 0.89,
+          "attitude_error": 0.83
+        },
+        "timestamp": "2026-08-17T18:00:00Z",
+        "is_early_warning": false
+      },
+      "event_log": [
+        {
+          "type": "EVENT_LOG",
+          "satellite_id": "VYOMA-1",
+          "timestamp": "2026-08-17T18:00:00Z",
+          "kind": "MODE_CHANGE",
+          "detail": "STAR_TRACKER_A head disabled by fault protection"
+        },
+        {
+          "type": "EVENT_LOG",
+          "satellite_id": "VYOMA-1",
+          "timestamp": "2026-08-17T18:00:00Z",
+          "kind": "MODE_CHANGE",
+          "detail": "SUN_INTRUSION keep-out cone violated at tracker boresight"
+        }
+      ],
+      "diagnosis": {
+        "satellite_id": "VYOMA-1",
+        "anomaly_type": "COMMS_DEGRADE",
+        "timestamp": "2026-08-17T18:00:00Z",
+        "candidates": [
+          {
+            "root_cause": "RC_STAR_TRACKER_BLINDING",
+            "description": "Sun or Earth limb intrusion invalidates the attitude solution",
+            "subsystem": "ADCS",
+            "component": "star_tracker",
+            "confidence": 0.34177,
+            "score": 0.12393,
+            "causal_chain": [
+              {
+                "source": "RC_STAR_TRACKER_BLINDING",
+                "relation": "CAUSES",
+                "target": "M_ATTITUDE_KNOWLEDGE_ERROR",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_ATTITUDE_KNOWLEDGE_ERROR",
+                "relation": "CAUSES",
+                "target": "M_ANTENNA_BORESIGHT_OFFSET",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_ANTENNA_BORESIGHT_OFFSET",
+                "relation": "CAUSES",
+                "target": "S_SNR_DEGRADATION",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "S_SNR_DEGRADATION",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "ADCS"
+              }
+            ],
+            "symptom": "S_SNR_DEGRADATION",
+            "channel": "comms_snr",
+            "hops": 3,
+            "recovery_hint": "Switch to the redundant head and propagate on gyros through the intrusion",
+            "event_log_evidence": [
+              {
+                "timestamp": "2026-08-17T18:00:00Z",
+                "kind": "MODE_CHANGE",
+                "detail": "STAR_TRACKER_A head disabled by fault protection",
+                "matched_keyword": "STAR_TRACKER"
+              },
+              {
+                "timestamp": "2026-08-17T18:00:00Z",
+                "kind": "MODE_CHANGE",
+                "detail": "SUN_INTRUSION keep-out cone violated at tracker boresight",
+                "matched_keyword": "SUN_INTRUSION"
+              }
+            ],
+            "score_terms": {
+              "prior": 0.12,
+              "path_strength": 0.459,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 2.5
+            }
+          },
+          {
+            "root_cause": "RC_ANTENNA_POINTING_ERROR",
+            "description": "Antenna boresight is offset from the ground station vector",
+            "subsystem": "COMM",
+            "component": "antenna",
+            "confidence": 0.284808,
+            "score": 0.103275,
+            "causal_chain": [
+              {
+                "source": "RC_ANTENNA_POINTING_ERROR",
+                "relation": "CAUSES",
+                "target": "M_ANTENNA_BORESIGHT_OFFSET",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "M_ANTENNA_BORESIGHT_OFFSET",
+                "relation": "CAUSES",
+                "target": "S_SNR_DEGRADATION",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "S_SNR_DEGRADATION",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "COMM"
+              }
+            ],
+            "symptom": "S_SNR_DEGRADATION",
+            "channel": "comms_snr",
+            "hops": 2,
+            "recovery_hint": "Recompute the pointing vector and re-slew the antenna gimbal",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.15,
+              "path_strength": 0.765,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_TRANSPONDER_TWTA_DEGRADATION",
+            "description": "Travelling wave tube output power falls, reducing link margin",
+            "subsystem": "COMM",
+            "component": "transponder",
+            "confidence": 0.168775,
+            "score": 0.0612,
+            "causal_chain": [
+              {
+                "source": "RC_TRANSPONDER_TWTA_DEGRADATION",
+                "relation": "CAUSES",
+                "target": "M_RF_CHAIN_GAIN_LOSS",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "M_RF_CHAIN_GAIN_LOSS",
+                "relation": "CAUSES",
+                "target": "S_SNR_DEGRADATION",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "S_SNR_DEGRADATION",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "COMM"
+              }
+            ],
+            "symptom": "S_SNR_DEGRADATION",
+            "channel": "comms_snr",
+            "hops": 2,
+            "recovery_hint": "Switch to the redundant transponder chain and lower the data rate",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.1,
+              "path_strength": 0.68,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_WHEEL_BEARING_DEGRADATION",
+            "description": "Bearing wear raises friction torque and drives the wheel toward saturation",
+            "subsystem": "ADCS",
+            "component": "reaction_wheel",
+            "confidence": 0.081945,
+            "score": 0.02971423,
+            "causal_chain": [
+              {
+                "source": "RC_WHEEL_BEARING_DEGRADATION",
+                "relation": "CAUSES",
+                "target": "M_WHEEL_FRICTION_RISE",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_WHEEL_FRICTION_RISE",
+                "relation": "CAUSES",
+                "target": "M_CONTROL_AUTHORITY_LOSS",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_CONTROL_AUTHORITY_LOSS",
+                "relation": "CAUSES",
+                "target": "S_ATTITUDE_ERROR_GROWTH",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "S_ATTITUDE_ERROR_GROWTH",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "ADCS"
+              }
+            ],
+            "symptom": "S_ATTITUDE_ERROR_GROWTH",
+            "channel": "attitude_error",
+            "hops": 3,
+            "recovery_hint": "Offload momentum to magnetorquers and retire the wheel from fine control",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.18,
+              "path_strength": 0.50575,
+              "indicates_strength": 0.35,
+              "observation": 0.932584,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_UPLINK_INTERFERENCE",
+            "description": "External RF interference raises the noise floor at the receiver",
+            "subsystem": "COMM",
+            "component": "antenna",
+            "confidence": 0.055597,
+            "score": 0.02016,
+            "causal_chain": [
+              {
+                "source": "RC_UPLINK_INTERFERENCE",
+                "relation": "CAUSES",
+                "target": "M_RF_CHAIN_GAIN_LOSS",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "M_RF_CHAIN_GAIN_LOSS",
+                "relation": "CAUSES",
+                "target": "S_SNR_DEGRADATION",
+                "subsystem": "COMM"
+              },
+              {
+                "source": "S_SNR_DEGRADATION",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "COMM"
+              }
+            ],
+            "symptom": "S_SNR_DEGRADATION",
+            "channel": "comms_snr",
+            "hops": 2,
+            "recovery_hint": "Coordinate a frequency change with the ground segment",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.07,
+              "path_strength": 0.32,
+              "indicates_strength": 0.9,
+              "observation": 1.0,
+              "evidence_multiplier": 1.0
+            }
+          },
+          {
+            "root_cause": "RC_MAGNETORQUER_SATURATION",
+            "description": "Torque rods cannot deliver commanded torque in a weak field region",
+            "subsystem": "ADCS",
+            "component": "magnetorquer",
+            "confidence": 0.036726,
+            "score": 0.0133173,
+            "causal_chain": [
+              {
+                "source": "RC_MAGNETORQUER_SATURATION",
+                "relation": "CAUSES",
+                "target": "M_CONTROL_AUTHORITY_LOSS",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "M_CONTROL_AUTHORITY_LOSS",
+                "relation": "CAUSES",
+                "target": "S_ATTITUDE_ERROR_GROWTH",
+                "subsystem": "ADCS"
+              },
+              {
+                "source": "S_ATTITUDE_ERROR_GROWTH",
+                "relation": "INDICATES",
+                "target": "COMMS_DEGRADE",
+                "subsystem": "ADCS"
+              }
+            ],
+            "symptom": "S_ATTITUDE_ERROR_GROWTH",
+            "channel": "attitude_error",
+            "hops": 2,
+            "recovery_hint": "Defer momentum management to a higher field region of the orbit",
+            "event_log_evidence": [],
+            "score_terms": {
+              "prior": 0.08,
+              "path_strength": 0.51,
+              "indicates_strength": 0.35,
+              "observation": 0.932584,
+              "evidence_multiplier": 1.0
+            }
+          }
+        ],
+        "causal_chain": [
+          {
+            "source": "RC_STAR_TRACKER_BLINDING",
+            "relation": "CAUSES",
+            "target": "M_ATTITUDE_KNOWLEDGE_ERROR",
+            "subsystem": "ADCS"
+          },
+          {
+            "source": "M_ATTITUDE_KNOWLEDGE_ERROR",
+            "relation": "CAUSES",
+            "target": "M_ANTENNA_BORESIGHT_OFFSET",
+            "subsystem": "ADCS"
+          },
+          {
+            "source": "M_ANTENNA_BORESIGHT_OFFSET",
+            "relation": "CAUSES",
+            "target": "S_SNR_DEGRADATION",
+            "subsystem": "ADCS"
+          },
+          {
+            "source": "S_SNR_DEGRADATION",
+            "relation": "INDICATES",
+            "target": "COMMS_DEGRADE",
+            "subsystem": "ADCS"
+          }
+        ],
+        "event_log_evidence": [
+          {
+            "timestamp": "2026-08-17T18:00:00Z",
+            "kind": "MODE_CHANGE",
+            "detail": "STAR_TRACKER_A head disabled by fault protection",
+            "matched_keyword": "STAR_TRACKER"
+          },
+          {
+            "timestamp": "2026-08-17T18:00:00Z",
+            "kind": "MODE_CHANGE",
+            "detail": "SUN_INTRUSION keep-out cone violated at tracker boresight",
+            "matched_keyword": "SUN_INTRUSION"
+          }
+        ],
+        "similar_incidents": [
+          {
+            "incident_id": "INC-2024-027",
+            "anomaly_type": "ADCS_DRIFT",
+            "resolution": "Switched to redundant head and propagated on gyros through intrusion",
+            "similarity": 0.205062
+          }
+        ],
+        "root_cause_summary": "COMMS_DEGRADE on VYOMA-1 is most consistent with RC_STAR_TRACKER_BLINDING in ADCS (Sun or Earth limb intrusion invalidates the attitude solution), at confidence 0.34 over 3 causal hop(s): RC_STAR_TRACKER_BLINDING -> M_ATTITUDE_KNOWLEDGE_ERROR -> M_ANTENNA_BORESIGHT_OFFSET -> S_SNR_DEGRADATION -> COMMS_DEGRADE. Corroborated by 2 event log entries.",
+        "diagnosed": true,
+        "graph_paths_considered": 10
+      }
+    }
+  ]
+}

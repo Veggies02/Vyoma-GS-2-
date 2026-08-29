@@ -1,0 +1,612 @@
+{
+  "options_offered": 11,
+  "twin_rejections": 1,
+  "scenarios": [
+    {
+      "scenario": "hot_battery_heaters_on",
+      "planned": true,
+      "root_cause": "RC_HEATER_RELAY_STUCK_CLOSED",
+      "anomaly_type": "BATT_THERMAL",
+      "definitive_fix": null,
+      "options": [
+        {
+          "option_id": "OPT-MINIMAL",
+          "posture": "MINIMAL",
+          "steps": [
+            "HEATER_OFF"
+          ],
+          "risk_level": "LOW",
+          "estimated_time_s": 30.0,
+          "objective": {
+            "key": "heat_reduction",
+            "target": 30.0,
+            "achieved": 60.0,
+            "met": true
+          },
+          "dropped": [],
+          "trace": [
+            {
+              "iteration": 1,
+              "thought": "0.0 of 30.0 W achieved; HEATER_OFF would add 60.0",
+              "tried": "HEATER_OFF",
+              "observation": "accepted; static checks clear, objective now 60.0 of 30.0 W",
+              "accepted": true,
+              "progress": 60.0
+            }
+          ],
+          "rationale": "Minimal intervention. Addresses RC_HEATER_RELAY_STUCK_CLOSED by remove heater power from the battery node: reaches 60.0 W against a target of 30.0 W. Steps, in uplink order: HEATER_OFF (Try the direct relay command first; it is cheap and reversible, and if the relay is genuinely stuck it simply will not take effect). Static checks only; the twin verdict on this option is authoritative for spacecraft safety.",
+          "twin_verdict": "TWIN_OK",
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 26.04V (margin 2.54V), peaked at 31.49C (margin 3.51C), pointing error within 0.058deg (margin 0.442deg).",
+          "violations": []
+        }
+      ],
+      "postures_not_offered": []
+    },
+    {
+      "scenario": "hot_battery_heaters_already_off",
+      "planned": true,
+      "root_cause": "RC_HEATER_RELAY_STUCK_CLOSED",
+      "anomaly_type": "BATT_THERMAL",
+      "definitive_fix": null,
+      "options": [
+        {
+          "option_id": "OPT-DERATE",
+          "posture": "DERATE",
+          "steps": [
+            "LOAD_SHED_NONESSENTIAL",
+            "PAYLOAD_OFF"
+          ],
+          "risk_level": "HIGH",
+          "estimated_time_s": 105.0,
+          "objective": {
+            "key": "heat_reduction",
+            "target": 30.0,
+            "achieved": 16.0,
+            "met": false
+          },
+          "dropped": [
+            {
+              "action": "HEATER_OFF",
+              "reason": "HEATER_OFF cannot help: heater power is already 0.0 W, so this step would validate cleanly while changing nothing"
+            },
+            {
+              "action": "HEATER_DUTY_REDUCE",
+              "reason": "HEATER_DUTY_REDUCE cannot help: heater power is already 0.0 W, so this step would validate cleanly while changing nothing"
+            },
+            {
+              "action": "PAYLOAD_DUTY_REDUCE",
+              "reason": "PAYLOAD_OFF with PAYLOAD_DUTY_REDUCE: derating a payload that the same plan powers down is wasted uplink"
+            }
+          ],
+          "trace": [
+            {
+              "iteration": 1,
+              "thought": "0.0 of 30.0 W achieved; HEATER_OFF would add 60.0",
+              "tried": "HEATER_OFF",
+              "observation": "rejected by ineffective_action: HEATER_OFF cannot help: heater power is already 0.0 W, so this step would validate cleanly while changing nothing",
+              "accepted": false,
+              "progress": 0.0
+            },
+            {
+              "iteration": 2,
+              "thought": "0.0 of 30.0 W achieved; HEATER_DUTY_REDUCE would add 30.0",
+              "tried": "HEATER_DUTY_REDUCE",
+              "observation": "rejected by ineffective_action: HEATER_DUTY_REDUCE cannot help: heater power is already 0.0 W, so this step would validate cleanly while changing nothing",
+              "accepted": false,
+              "progress": 0.0
+            },
+            {
+              "iteration": 3,
+              "thought": "0.0 of 30.0 W achieved; LOAD_SHED_NONESSENTIAL would add 7.0",
+              "tried": "LOAD_SHED_NONESSENTIAL",
+              "observation": "accepted; static checks clear, objective now 7.0 of 30.0 W",
+              "accepted": true,
+              "progress": 7.0
+            },
+            {
+              "iteration": 4,
+              "thought": "7.0 of 30.0 W achieved; PAYLOAD_OFF would add 9.0",
+              "tried": "PAYLOAD_OFF",
+              "observation": "accepted; static checks clear, objective now 16.0 of 30.0 W",
+              "accepted": true,
+              "progress": 16.0
+            },
+            {
+              "iteration": 5,
+              "thought": "16.0 of 30.0 W achieved; PAYLOAD_DUTY_REDUCE would add 4.5",
+              "tried": "PAYLOAD_DUTY_REDUCE",
+              "observation": "rejected by contradictory_actions: PAYLOAD_OFF with PAYLOAD_DUTY_REDUCE: derating a payload that the same plan powers down is wasted uplink",
+              "accepted": false,
+              "progress": 16.0
+            }
+          ],
+          "rationale": "Derate the mission, CONTAINMENT ONLY. This plan does not meet its objective: remove heater power from the battery node reaches 16.0 W against a target of 30.0 W, a shortfall of 14.0 W. It is offered because it is the best the available command set can do from this state, not because it resolves the fault. Steps, in uplink order: LOAD_SHED_NONESSENTIAL (Cuts power upstream of the relay, so it works whether or not the relay itself responds - this is the tactic that does not depend on the failed component); PAYLOAD_OFF (Remove payload dissipation entirely). Considered and dropped: HEATER_OFF - HEATER_OFF cannot help: heater power is already 0.0 W, so this step would validate cleanly while changing nothing; HEATER_DUTY_REDUCE - HEATER_DUTY_REDUCE cannot help: heater power is already 0.0 W, so this step would validate cleanly while changing nothing; PAYLOAD_DUTY_REDUCE - PAYLOAD_OFF with PAYLOAD_DUTY_REDUCE: derating a payload that the same plan powers down is wasted uplink. Static checks only; the twin verdict on this option is authoritative for spacecraft safety.",
+          "twin_verdict": "TWIN_OK",
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 26.45V (margin 2.95V), peaked at 33.19C (margin 1.81C), pointing error within 0.058deg (margin 0.442deg).",
+          "violations": []
+        }
+      ],
+      "postures_not_offered": [
+        {
+          "posture": "MINIMAL",
+          "achieved": 7.0,
+          "target": 30.0
+        }
+      ]
+    },
+    {
+      "scenario": "eclipse_power_deficit",
+      "planned": true,
+      "root_cause": "RC_ECLIPSE_POWER_DEFICIT",
+      "anomaly_type": "BATT_THERMAL",
+      "definitive_fix": null,
+      "options": [
+        {
+          "option_id": "OPT-MINIMAL",
+          "posture": "MINIMAL",
+          "steps": [
+            "HEATER_DUTY_REDUCE",
+            "LOAD_SHED_NONESSENTIAL"
+          ],
+          "risk_level": "MEDIUM",
+          "estimated_time_s": 90.0,
+          "objective": {
+            "key": "load_reduction",
+            "target": 45.0,
+            "achieved": 65.0,
+            "met": true
+          },
+          "dropped": [],
+          "trace": [
+            {
+              "iteration": 1,
+              "thought": "0.0 of 45.0 W achieved; HEATER_DUTY_REDUCE would add 30.0",
+              "tried": "HEATER_DUTY_REDUCE",
+              "observation": "accepted; static checks clear, objective now 30.0 of 45.0 W",
+              "accepted": true,
+              "progress": 30.0
+            },
+            {
+              "iteration": 2,
+              "thought": "30.0 of 45.0 W achieved; LOAD_SHED_NONESSENTIAL would add 35.0",
+              "tried": "LOAD_SHED_NONESSENTIAL",
+              "observation": "accepted; static checks clear, objective now 65.0 of 45.0 W",
+              "accepted": true,
+              "progress": 65.0
+            }
+          ],
+          "rationale": "Minimal intervention. Addresses RC_ECLIPSE_POWER_DEFICIT by bring bus load within what the array and pack can carry: reaches 65.0 W against a target of 45.0 W. Steps, in uplink order: HEATER_DUTY_REDUCE (Heaters are the second largest controllable load); LOAD_SHED_NONESSENTIAL (The cheapest watts to give up first). Static checks only; the twin verdict on this option is authoritative for spacecraft safety.",
+          "twin_verdict": "TWIN_OK",
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 23.96V (margin 0.46V), peaked at 13.99C (margin 21.01C), pointing error within 0.080deg (margin 0.420deg).",
+          "violations": []
+        },
+        {
+          "option_id": "OPT-PROTECT",
+          "posture": "PROTECT",
+          "steps": [
+            "HEATER_DUTY_REDUCE",
+            "LOAD_SHED_NONESSENTIAL",
+            "PAYLOAD_OFF"
+          ],
+          "risk_level": "HIGH",
+          "estimated_time_s": 135.0,
+          "objective": {
+            "key": "load_reduction",
+            "target": 45.0,
+            "achieved": 110.0,
+            "met": true
+          },
+          "dropped": [
+            {
+              "action": "ENTER_SAFE_MODE",
+              "reason": "ENTER_SAFE_MODE with LOAD_SHED_NONESSENTIAL: safe mode already sheds non-essential loads, so commanding both counts the same watts twice"
+            }
+          ],
+          "trace": [
+            {
+              "iteration": 1,
+              "thought": "0.0 of 67.5 W achieved; HEATER_DUTY_REDUCE would add 30.0",
+              "tried": "HEATER_DUTY_REDUCE",
+              "observation": "accepted; static checks clear, objective now 30.0 of 67.5 W",
+              "accepted": true,
+              "progress": 30.0
+            },
+            {
+              "iteration": 2,
+              "thought": "30.0 of 67.5 W achieved; LOAD_SHED_NONESSENTIAL would add 35.0",
+              "tried": "LOAD_SHED_NONESSENTIAL",
+              "observation": "accepted; static checks clear, objective now 65.0 of 67.5 W",
+              "accepted": true,
+              "progress": 65.0
+            },
+            {
+              "iteration": 3,
+              "thought": "65.0 of 67.5 W achieved; ENTER_SAFE_MODE would add 70.0",
+              "tried": "ENTER_SAFE_MODE",
+              "observation": "rejected by contradictory_actions: ENTER_SAFE_MODE with LOAD_SHED_NONESSENTIAL: safe mode already sheds non-essential loads, so commanding both counts the same watts twice",
+              "accepted": false,
+              "progress": 65.0
+            },
+            {
+              "iteration": 4,
+              "thought": "65.0 of 67.5 W achieved; PAYLOAD_OFF would add 45.0",
+              "tried": "PAYLOAD_OFF",
+              "observation": "accepted; static checks clear, objective now 110.0 of 67.5 W",
+              "accepted": true,
+              "progress": 110.0
+            }
+          ],
+          "rationale": "Protect the spacecraft. Addresses RC_ECLIPSE_POWER_DEFICIT by bring bus load within what the array and pack can carry: reaches 110.0 W against a target of 45.0 W. Steps, in uplink order: HEATER_DUTY_REDUCE (Heaters are the second largest controllable load); LOAD_SHED_NONESSENTIAL (The cheapest watts to give up first); PAYLOAD_OFF (Remove the payload entirely if the deficit persists). Considered and dropped: ENTER_SAFE_MODE - ENTER_SAFE_MODE with LOAD_SHED_NONESSENTIAL: safe mode already sheds non-essential loads, so commanding both counts the same watts twice. Static checks only; the twin verdict on this option is authoritative for spacecraft safety.",
+          "twin_verdict": "TWIN_OK",
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 24.02V (margin 0.52V), peaked at 13.99C (margin 21.01C), pointing error within 0.080deg (margin 0.420deg).",
+          "violations": []
+        }
+      ],
+      "postures_not_offered": []
+    },
+    {
+      "scenario": "deep_eclipse_low_charge",
+      "planned": true,
+      "root_cause": "RC_ECLIPSE_POWER_DEFICIT",
+      "anomaly_type": "BATT_THERMAL",
+      "definitive_fix": null,
+      "options": [
+        {
+          "option_id": "OPT-PROTECT",
+          "posture": "PROTECT",
+          "steps": [
+            "ENTER_SAFE_MODE"
+          ],
+          "risk_level": "HIGH",
+          "estimated_time_s": 120.0,
+          "objective": {
+            "key": "load_reduction",
+            "target": 45.0,
+            "achieved": 70.0,
+            "met": true
+          },
+          "dropped": [
+            {
+              "action": "HEATER_DUTY_REDUCE",
+              "reason": "bus sags to 23.34 V on application at 10% state of charge"
+            },
+            {
+              "action": "LOAD_SHED_NONESSENTIAL",
+              "reason": "bus sags to 23.39 V on application at 10% state of charge"
+            }
+          ],
+          "trace": [
+            {
+              "iteration": 1,
+              "thought": "0.0 of 67.5 W achieved; HEATER_DUTY_REDUCE would add 30.0",
+              "tried": "HEATER_DUTY_REDUCE",
+              "observation": "rejected by immediate_undervoltage: bus sags to 23.34 V on application at 10% state of charge",
+              "accepted": false,
+              "progress": 0.0
+            },
+            {
+              "iteration": 2,
+              "thought": "0.0 of 67.5 W achieved; LOAD_SHED_NONESSENTIAL would add 35.0",
+              "tried": "LOAD_SHED_NONESSENTIAL",
+              "observation": "rejected by immediate_undervoltage: bus sags to 23.39 V on application at 10% state of charge",
+              "accepted": false,
+              "progress": 0.0
+            },
+            {
+              "iteration": 3,
+              "thought": "0.0 of 67.5 W achieved; ENTER_SAFE_MODE would add 70.0",
+              "tried": "ENTER_SAFE_MODE",
+              "observation": "accepted; static checks clear, objective now 70.0 of 67.5 W",
+              "accepted": true,
+              "progress": 70.0
+            }
+          ],
+          "rationale": "Protect the spacecraft. Addresses RC_ECLIPSE_POWER_DEFICIT by bring bus load within what the array and pack can carry: reaches 70.0 W against a target of 45.0 W. Steps, in uplink order: ENTER_SAFE_MODE (Power-optimised posture for the rest of the eclipse). Considered and dropped: HEATER_DUTY_REDUCE - bus sags to 23.34 V on application at 10% state of charge; LOAD_SHED_NONESSENTIAL - bus sags to 23.39 V on application at 10% state of charge. Static checks only; the twin verdict on this option is authoritative for spacecraft safety.",
+          "twin_verdict": "UNSAFE",
+          "twin_summary": "UNSAFE: battery_voltage_min_v breached at t=237s (observed 23.50 against limit 23.50). 1 constraint(s) violated over a 300s horizon.",
+          "violations": [
+            {
+              "constraint": "battery_voltage_min_v",
+              "limit": 23.5,
+              "observed": 23.499824064780462,
+              "step_index": 237
+            }
+          ]
+        }
+      ],
+      "postures_not_offered": [
+        {
+          "posture": "MINIMAL",
+          "achieved": 0.0,
+          "target": 45.0
+        },
+        {
+          "posture": "DERATE",
+          "achieved": 0.0,
+          "target": 45.0
+        }
+      ]
+    },
+    {
+      "scenario": "wheel_near_saturation",
+      "planned": true,
+      "root_cause": "RC_WHEEL_BEARING_DEGRADATION",
+      "anomaly_type": "ADCS_DRIFT",
+      "definitive_fix": null,
+      "options": [
+        {
+          "option_id": "OPT-MINIMAL",
+          "posture": "MINIMAL",
+          "steps": [
+            "WHEEL_DESATURATE",
+            "ATTITUDE_HOLD"
+          ],
+          "risk_level": "LOW",
+          "estimated_time_s": 360.0,
+          "objective": {
+            "key": "momentum_offloaded",
+            "target": 1.0,
+            "achieved": 1.0,
+            "met": true
+          },
+          "dropped": [],
+          "trace": [
+            {
+              "iteration": 1,
+              "thought": "0.0 of 1.0 fraction achieved; WHEEL_DESATURATE would add 0.7",
+              "tried": "WHEEL_DESATURATE",
+              "observation": "accepted; static checks clear, objective now 0.7 of 1.0 fraction",
+              "accepted": true,
+              "progress": 0.7
+            },
+            {
+              "iteration": 2,
+              "thought": "0.7 of 1.0 fraction achieved; ATTITUDE_HOLD would add 0.3",
+              "tried": "ATTITUDE_HOLD",
+              "observation": "accepted; static checks clear, objective now 1.0 of 1.0 fraction",
+              "accepted": true,
+              "progress": 1.0
+            }
+          ],
+          "rationale": "Minimal intervention. Addresses RC_WHEEL_BEARING_DEGRADATION by offload wheel momentum and take fine-pointing demand off the wheel: reaches 1.0 fraction against a target of 1.0 fraction. Steps, in uplink order: WHEEL_DESATURATE (Magnetorquer offload brings wheel speed down out of the region where bearing drag dominates); ATTITUDE_HOLD (Holding attitude removes the slew demand that saturates the wheel). Static checks only; the twin verdict on this option is authoritative for spacecraft safety.",
+          "twin_verdict": "TWIN_OK",
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 28.05V (margin 4.55V), peaked at 20.53C (margin 14.47C), pointing error within 0.216deg (margin 0.284deg).",
+          "violations": []
+        },
+        {
+          "option_id": "OPT-PROTECT",
+          "posture": "PROTECT",
+          "steps": [
+            "WHEEL_DESATURATE",
+            "ATTITUDE_HOLD",
+            "ENTER_SAFE_MODE"
+          ],
+          "risk_level": "HIGH",
+          "estimated_time_s": 480.0,
+          "objective": {
+            "key": "momentum_offloaded",
+            "target": 1.0,
+            "achieved": 1.5,
+            "met": true
+          },
+          "dropped": [
+            {
+              "action": "WHEEL_DISABLE",
+              "reason": "WHEEL_DISABLE with WHEEL_DESATURATE: offloads momentum through a wheel the same plan disables"
+            }
+          ],
+          "trace": [
+            {
+              "iteration": 1,
+              "thought": "0.0 of 1.5 fraction achieved; WHEEL_DESATURATE would add 0.7",
+              "tried": "WHEEL_DESATURATE",
+              "observation": "accepted; static checks clear, objective now 0.7 of 1.5 fraction",
+              "accepted": true,
+              "progress": 0.7
+            },
+            {
+              "iteration": 2,
+              "thought": "0.7 of 1.5 fraction achieved; ATTITUDE_HOLD would add 0.3",
+              "tried": "ATTITUDE_HOLD",
+              "observation": "accepted; static checks clear, objective now 1.0 of 1.5 fraction",
+              "accepted": true,
+              "progress": 1.0
+            },
+            {
+              "iteration": 3,
+              "thought": "1.0 of 1.5 fraction achieved; WHEEL_DISABLE would add 0.7",
+              "tried": "WHEEL_DISABLE",
+              "observation": "rejected by contradictory_actions: WHEEL_DISABLE with WHEEL_DESATURATE: offloads momentum through a wheel the same plan disables",
+              "accepted": false,
+              "progress": 1.0
+            },
+            {
+              "iteration": 4,
+              "thought": "1.0 of 1.5 fraction achieved; ENTER_SAFE_MODE would add 0.5",
+              "tried": "ENTER_SAFE_MODE",
+              "observation": "accepted; static checks clear, objective now 1.5 of 1.5 fraction",
+              "accepted": true,
+              "progress": 1.5
+            }
+          ],
+          "rationale": "Protect the spacecraft. Addresses RC_WHEEL_BEARING_DEGRADATION by offload wheel momentum and take fine-pointing demand off the wheel: reaches 1.5 fraction against a target of 1.0 fraction. Steps, in uplink order: WHEEL_DESATURATE (Magnetorquer offload brings wheel speed down out of the region where bearing drag dominates); ATTITUDE_HOLD (Holding attitude removes the slew demand that saturates the wheel); ENTER_SAFE_MODE (Sun-pointing hold on remaining actuators). Considered and dropped: WHEEL_DISABLE - WHEEL_DISABLE with WHEEL_DESATURATE: offloads momentum through a wheel the same plan disables. Static checks only; the twin verdict on this option is authoritative for spacecraft safety.",
+          "twin_verdict": "TWIN_OK",
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 28.05V (margin 4.55V), peaked at 20.03C (margin 14.97C), pointing error within 0.216deg (margin 0.284deg).",
+          "violations": []
+        }
+      ],
+      "postures_not_offered": []
+    },
+    {
+      "scenario": "comms_from_adcs",
+      "planned": true,
+      "root_cause": "RC_STAR_TRACKER_BLINDING",
+      "anomaly_type": "COMMS_DEGRADE",
+      "definitive_fix": "Selecting the redundant tracker head and propagating on gyros are not registered commands. HERMES can stop the spacecraft acting on a bad solution; it cannot restore attitude knowledge.",
+      "options": [
+        {
+          "option_id": "OPT-MINIMAL",
+          "posture": "MINIMAL",
+          "steps": [
+            "ATTITUDE_HOLD"
+          ],
+          "risk_level": "LOW",
+          "estimated_time_s": 60.0,
+          "objective": {
+            "key": "slew_demand_removed",
+            "target": 1.0,
+            "achieved": 1.0,
+            "met": true
+          },
+          "dropped": [],
+          "trace": [
+            {
+              "iteration": 1,
+              "thought": "0.0 of 1.0 fraction achieved; ATTITUDE_HOLD would add 1.0",
+              "tried": "ATTITUDE_HOLD",
+              "observation": "accepted; static checks clear, objective now 1.0 of 1.0 fraction",
+              "accepted": true,
+              "progress": 1.0
+            }
+          ],
+          "rationale": "Minimal intervention. Addresses RC_STAR_TRACKER_BLINDING by stop manoeuvring on an attitude solution that is not trustworthy: reaches 1.0 fraction against a target of 1.0 fraction. Steps, in uplink order: ATTITUDE_HOLD (Never slew on a suspect attitude solution; hold until the intrusion passes). Residual gap: Selecting the redundant tracker head and propagating on gyros are not registered commands. HERMES can stop the spacecraft acting on a bad solution; it cannot restore attitude knowledge. Static checks only; the twin verdict on this option is authoritative for spacecraft safety.",
+          "twin_verdict": "TWIN_OK",
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 27.86V (margin 4.36V), peaked at 22.12C (margin 12.88C), pointing error within 0.352deg (margin 0.148deg).",
+          "violations": []
+        },
+        {
+          "option_id": "OPT-PROTECT",
+          "posture": "PROTECT",
+          "steps": [
+            "ATTITUDE_HOLD",
+            "ENTER_SAFE_MODE"
+          ],
+          "risk_level": "HIGH",
+          "estimated_time_s": 180.0,
+          "objective": {
+            "key": "slew_demand_removed",
+            "target": 1.0,
+            "achieved": 2.0,
+            "met": true
+          },
+          "dropped": [],
+          "trace": [
+            {
+              "iteration": 1,
+              "thought": "0.0 of 1.5 fraction achieved; ATTITUDE_HOLD would add 1.0",
+              "tried": "ATTITUDE_HOLD",
+              "observation": "accepted; static checks clear, objective now 1.0 of 1.5 fraction",
+              "accepted": true,
+              "progress": 1.0
+            },
+            {
+              "iteration": 2,
+              "thought": "1.0 of 1.5 fraction achieved; ENTER_SAFE_MODE would add 1.0",
+              "tried": "ENTER_SAFE_MODE",
+              "observation": "accepted; static checks clear, objective now 2.0 of 1.5 fraction",
+              "accepted": true,
+              "progress": 2.0
+            }
+          ],
+          "rationale": "Protect the spacecraft. Addresses RC_STAR_TRACKER_BLINDING by stop manoeuvring on an attitude solution that is not trustworthy: reaches 2.0 fraction against a target of 1.0 fraction. Steps, in uplink order: ATTITUDE_HOLD (Never slew on a suspect attitude solution; hold until the intrusion passes); ENTER_SAFE_MODE (Coarse sun-pointing needs no star tracker at all). Residual gap: Selecting the redundant tracker head and propagating on gyros are not registered commands. HERMES can stop the spacecraft acting on a bad solution; it cannot restore attitude knowledge. Static checks only; the twin verdict on this option is authoritative for spacecraft safety.",
+          "twin_verdict": "TWIN_OK",
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 27.86V (margin 4.36V), peaked at 21.57C (margin 13.43C), pointing error within 0.352deg (margin 0.148deg).",
+          "violations": []
+        }
+      ],
+      "postures_not_offered": []
+    },
+    {
+      "scenario": "comms_pointing",
+      "planned": true,
+      "root_cause": "RC_ANTENNA_POINTING_ERROR",
+      "anomaly_type": "COMMS_DEGRADE",
+      "definitive_fix": null,
+      "options": [
+        {
+          "option_id": "OPT-MINIMAL",
+          "posture": "MINIMAL",
+          "steps": [
+            "ANTENNA_REPOINT"
+          ],
+          "risk_level": "LOW",
+          "estimated_time_s": 120.0,
+          "objective": {
+            "key": "link_recovered",
+            "target": 0.6,
+            "achieved": 0.6,
+            "met": true
+          },
+          "dropped": [],
+          "trace": [
+            {
+              "iteration": 1,
+              "thought": "0.0 of 0.6 fraction achieved; ANTENNA_REPOINT would add 0.6",
+              "tried": "ANTENNA_REPOINT",
+              "observation": "accepted; static checks clear, objective now 0.6 of 0.6 fraction",
+              "accepted": true,
+              "progress": 0.6
+            }
+          ],
+          "rationale": "Minimal intervention. Addresses RC_ANTENNA_POINTING_ERROR by restore a usable downlink: reaches 0.6 fraction against a target of 0.6 fraction. Steps, in uplink order: ANTENNA_REPOINT (Re-slewing the gimbal addresses the cause rather than the symptom). Static checks only; the twin verdict on this option is authoritative for spacecraft safety.",
+          "twin_verdict": "TWIN_OK",
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 27.73V (margin 4.23V), peaked at 21.18C (margin 13.82C), pointing error within 0.295deg (margin 0.205deg).",
+          "violations": []
+        },
+        {
+          "option_id": "OPT-PROTECT",
+          "posture": "PROTECT",
+          "steps": [
+            "ANTENNA_REPOINT",
+            "DOWNLINK_RATE_REDUCE"
+          ],
+          "risk_level": "MEDIUM",
+          "estimated_time_s": 150.0,
+          "objective": {
+            "key": "link_recovered",
+            "target": 0.6,
+            "achieved": 1.0,
+            "met": true
+          },
+          "dropped": [
+            {
+              "action": "TX_POWER_INCREASE",
+              "reason": "commanded load of 159.0 W exceeds array output of 156.8 W while sunlit, widening the existing -28.8 W deficit"
+            }
+          ],
+          "trace": [
+            {
+              "iteration": 1,
+              "thought": "0.0 of 0.9 fraction achieved; ANTENNA_REPOINT would add 0.6",
+              "tried": "ANTENNA_REPOINT",
+              "observation": "accepted; static checks clear, objective now 0.6 of 0.9 fraction",
+              "accepted": true,
+              "progress": 0.6
+            },
+            {
+              "iteration": 2,
+              "thought": "0.6 of 0.9 fraction achieved; TX_POWER_INCREASE would add 0.2",
+              "tried": "TX_POWER_INCREASE",
+              "observation": "rejected by sunlit_power_deficit: commanded load of 159.0 W exceeds array output of 156.8 W while sunlit, widening the existing -28.8 W deficit",
+              "accepted": false,
+              "progress": 0.6
+            },
+            {
+              "iteration": 3,
+              "thought": "0.6 of 0.9 fraction achieved; DOWNLINK_RATE_REDUCE would add 0.4",
+              "tried": "DOWNLINK_RATE_REDUCE",
+              "observation": "accepted; static checks clear, objective now 1.0 of 0.9 fraction",
+              "accepted": true,
+              "progress": 1.0
+            }
+          ],
+          "rationale": "Protect the spacecraft. Addresses RC_ANTENNA_POINTING_ERROR by restore a usable downlink: reaches 1.0 fraction against a target of 0.6 fraction. Steps, in uplink order: ANTENNA_REPOINT (Re-slewing the gimbal addresses the cause rather than the symptom); DOWNLINK_RATE_REDUCE (A lower rate buys margin while the gimbal is repointing). Considered and dropped: TX_POWER_INCREASE - commanded load of 159.0 W exceeds array output of 156.8 W while sunlit, widening the existing -28.8 W deficit. Static checks only; the twin verdict on this option is authoritative for spacecraft safety.",
+          "twin_verdict": "TWIN_OK",
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 27.73V (margin 4.23V), peaked at 20.96C (margin 14.04C), pointing error within 0.295deg (margin 0.205deg).",
+          "violations": []
+        }
+      ],
+      "postures_not_offered": []
+    }
+  ]
+}

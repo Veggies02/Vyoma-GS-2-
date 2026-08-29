@@ -1,0 +1,222 @@
+<!--
+  Satellite Digital Twin — Website Widget
+  ----------------------------------------
+  Self-contained. Drop this <div id="satellite-twin">...</div> block plus
+  the <script> into any page, or embed this whole file via <iframe>.
+
+  It connects to your FastAPI backend's WebSocket (simulator.py) and
+  renders a live 3D satellite that rotates with real orientation data and
+  turns red when the anomaly score crosses the threshold.
+
+  Before deploying: change WS_URL below to your backend's real address
+  (wss://yourdomain.com/ws/telemetry in production).
+-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Satellite Digital Twin</title>
+  <style>
+    #satellite-twin {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 16 / 10;
+      margin: 0 auto;
+      background: #0b0d12;
+      border-radius: 12px;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    #twin-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #twin-hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      color: #e6ebf1;
+      font-size: 12px;
+      line-height: 1.6;
+      background: rgba(10, 12, 18, 0.55);
+      padding: 12px 16px;
+      border-radius: 8px;
+      backdrop-filter: blur(4px);
+    }
+
+    #twin-hud .label {
+      color: #8a93a3;
+      margin-right: 6px;
+    }
+
+    #twin-hud .value {
+      font-weight: 600;
+    }
+
+    #twin-status {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .status-nominal {
+      background: rgba(29, 158, 117, 0.2);
+      color: #4fd8a4;
+    }
+
+    .status-anomaly {
+      background: rgba(226, 75, 74, 0.2);
+      color: #ff6b6a;
+    }
+
+    .status-offline {
+      background: rgba(136, 136, 136, 0.2);
+      color: #999;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="satellite-twin">
+    <canvas id="twin-canvas"></canvas>
+    <div id="twin-status" class="status-offline">Connecting…</div>
+    <div id="twin-hud">
+      <div><span class="label">Battery</span><span class="value" id="hud-battery">--</span> V</div>
+      <div><span class="label">Temp</span><span class="value" id="hud-temp">--</span> °C</div>
+      <div><span class="label">Signal</span><span class="value" id="hud-signal">--</span> dB</div>
+      <div><span class="label">Anomaly</span><span class="value" id="hud-anomaly">--</span></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      // ---- Config -------------------------------------------------------
+      const WS_URL = "ws://localhost:8000/ws/telemetry"; // change for production
+
+      // ---- Three.js scene -------------------------------------------------
+      const container = document.getElementById("satellite-twin");
+      const canvas = document.getElementById("twin-canvas");
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+      camera.position.set(0, 1.2, 5);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(window.devicePixelRatio);
+
+      scene.add(new THREE.AmbientLight(0x88a0c0, 0.6));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+      keyLight.position.set(4, 3, 5);
+      scene.add(keyLight);
+
+      // Satellite = simple body + two solar panels + antenna dish.
+      const satellite = new THREE.Group();
+
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xcfd6e0, metalness: 0.4, roughness: 0.5 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 1.2), bodyMat);
+      satellite.add(body);
+
+      const panelMat = new THREE.MeshStandardMaterial({ color: 0x1d3a5f, metalness: 0.2, roughness: 0.6 });
+      const panelGeo = new THREE.BoxGeometry(1.8, 0.05, 0.7);
+      const panelL = new THREE.Mesh(panelGeo, panelMat);
+      panelL.position.set(-1.7, 0, 0);
+      const panelR = new THREE.Mesh(panelGeo, panelMat);
+      panelR.position.set(1.7, 0, 0);
+      satellite.add(panelL, panelR);
+
+      const dishMat = new THREE.MeshStandardMaterial({ color: 0xe8e8e8, metalness: 0.1, roughness: 0.7 });
+      const dish = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.4, 24, 1, true), dishMat);
+      dish.rotation.x = Math.PI / 2;
+      dish.position.set(0, 0, 0.9);
+      satellite.add(dish);
+
+      scene.add(satellite);
+
+      function animate() {
+        requestAnimationFrame(animate);
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener("resize", () => {
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      // ---- Live telemetry via WebSocket -----------------------------------
+      const statusEl = document.getElementById("twin-status");
+      const hudBattery = document.getElementById("hud-battery");
+      const hudTemp = document.getElementById("hud-temp");
+      const hudSignal = document.getElementById("hud-signal");
+      const hudAnomaly = document.getElementById("hud-anomaly");
+
+      function setStatus(mode, text) {
+        statusEl.textContent = text;
+        statusEl.className = "status-" + mode;
+      }
+
+      function connect() {
+        const ws = new WebSocket("ws://localhost:8000/ws");
+
+        ws.onopen = () => setStatus("nominal", "Connected");
+
+        ws.onmessage = (event) => {
+          const message = JSON.parse(event.data);
+
+          if (message.type === "TELEMETRY_UPDATE") {
+            const tele = message.channels;
+            hudBattery.textContent = tele.battery_voltage.toFixed(2);
+            hudTemp.textContent = tele.battery_temp.toFixed(1);
+            hudSignal.textContent = tele.comms_snr.toFixed(1);
+
+            // Map attitude error to a simple rotation effect
+            satellite.rotation.y = THREE.MathUtils.degToRad(tele.attitude_error * 10);
+            satellite.rotation.x = THREE.MathUtils.degToRad(tele.attitude_error * 3);
+            satellite.rotation.z = THREE.MathUtils.degToRad(tele.attitude_error * 3);
+
+            if (message.eclipse) {
+              bodyMat.color.set(0x334455);
+            } else {
+              bodyMat.color.set(0xcfd6e0);
+            }
+          } else if (message.type === "EARLY_WARNING") {
+            hudAnomaly.textContent = (message.confidence * 100).toFixed(0) + "%";
+            if (message.confidence > 0.5) {
+              setStatus("anomaly", "Anomaly detected");
+              bodyMat.color.set(0xe24b4a);
+            } else {
+              setStatus("nominal", "Nominal");
+            }
+          }
+        };
+
+        ws.onclose = () => {
+          setStatus("offline", "Reconnecting…");
+          setTimeout(connect, 2000); // auto-reconnect if the backend restarts
+        };
+
+        ws.onerror = () => ws.close();
+      }
+
+      connect();
+    })();
+  </script>
+
+</body>
+
+</html>

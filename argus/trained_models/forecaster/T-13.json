@@ -1,0 +1,116 @@
+{
+  "channel_id": "T-13",
+  "architecture": "lstm_forecaster",
+  "trained_at": "2026-08-17T20:03:34.468779+00:00",
+  "epochs_requested": 30,
+  "epochs_run": 12,
+  "best_epoch": 4,
+  "best_val_loss": 0.004290988761825342,
+  "final_train_loss": 0.0010427028553658187,
+  "detection": "dynamic threshold from argus/detect.py, not a fixed cut",
+  "fallback_threshold": 0.2802913784980774,
+  "threshold_percentile": 99.0,
+  "validation_error_mean": 0.03472910448908806,
+  "validation_error_std": 0.05554168298840523,
+  "validation_error_max": 0.3079614043235779,
+  "validation_smoothed_error_mean": 0.024721737879550315,
+  "validation_smoothed_error_std": 0.0315054982384884,
+  "error_smoothing_span": 30,
+  "train_series_std": 0.5286049842834473,
+  "train_series_unique_values": 1145,
+  "n_train_windows": 876,
+  "n_validation_windows": 219,
+  "window_length": 50,
+  "batch_size": 64,
+  "learning_rate": 0.001,
+  "seed": 1729,
+  "device": "cpu",
+  "wall_clock_s": 9.03,
+  "mean_epoch_s": 0.752,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.16932371122651993,
+      "val_loss": 0.18223544370093847,
+      "seconds": 0.774
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.020587085350735546,
+      "val_loss": 0.058995427334145326,
+      "seconds": 0.77
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.005906283121862232,
+      "val_loss": 0.005794841005173448,
+      "seconds": 0.729
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.001992721081345627,
+      "val_loss": 0.004290988761825342,
+      "seconds": 0.748
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.0014928424891433147,
+      "val_loss": 0.007679675403795286,
+      "seconds": 0.753
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0013210315844171669,
+      "val_loss": 0.008734563067895636,
+      "seconds": 0.792
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.0012475613730036778,
+      "val_loss": 0.008218361260411946,
+      "seconds": 0.845
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.0012994655881068545,
+      "val_loss": 0.008082079033465146,
+      "seconds": 0.726
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.001210422968209113,
+      "val_loss": 0.007334287393174759,
+      "seconds": 0.715
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.00123959101075264,
+      "val_loss": 0.008245450023510684,
+      "seconds": 0.698
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.001212663434501142,
+      "val_loss": 0.006564631564840334,
+      "seconds": 0.735
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.0010427028553658187,
+      "val_loss": 0.006348621644521957,
+      "seconds": 0.743
+    }
+  ],
+  "model": {
+    "architecture": "lstm_forecaster",
+    "n_features": 1,
+    "hidden_size": 80,
+    "n_layers": 2,
+    "dropout": 0.3,
+    "window_length": 50,
+    "prediction_horizon": 1,
+    "trainable_parameters": 78481
+  },
+  "platform": "Windows-11-10.0.26200-SP0",
+  "torch_version": "2.13.0+cpu"
+}

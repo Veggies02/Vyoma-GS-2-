@@ -1,0 +1,55 @@
+# Neo4j instance backing CASSANDRA's causal graph.
+#
+#   cd cassandra
+#   copy ..\.env.example ..\.env     # then set NEO4J_PASSWORD
+#   docker compose --env-file ../.env up -d
+#   docker compose --env-file ../.env ps        # wait for "healthy"
+#
+# The password is never written into this file. It is read from the environment
+# so no credential is ever committed.
+
+name: vyoma
+
+services:
+  neo4j:
+    image: neo4j:5.26-community
+    container_name: vyoma-neo4j
+    restart: unless-stopped
+    ports:
+      - "7474:7474"   # HTTP browser
+      - "7687:7687"   # Bolt, what graph_client.py connects to
+    environment:
+      # Fails fast with a clear message if the variable is unset.
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env before starting}"
+      # Exposed under a non-NEO4J_ name purely so the healthcheck can
+      # authenticate. Every NEO4J_-prefixed variable is interpreted as a config
+      # setting, and strict validation kills startup on any it cannot resolve.
+      VYOMA_NEO4J_PASSWORD: "${NEO4J_PASSWORD}"
+      # Env var to setting name: a single underscore becomes a dot, a double
+      # underscore becomes a literal underscore. So heap.initial_size needs the
+      # double, while pagecache.size takes single underscores throughout.
+      NEO4J_server_memory_heap_initial__size: "512m"
+      NEO4J_server_memory_heap_max__size: "1g"
+      NEO4J_server_memory_pagecache_size: "512m"
+      # The causal graph is small; keep the footprint modest.
+      NEO4J_db_transaction_timeout: "30s"
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - ./seed:/var/lib/neo4j/import
+    healthcheck:
+      # Reports healthy only once Bolt actually answers a query, not merely
+      # when the port is open, so scripts can wait on a usable database.
+      test:
+        - CMD-SHELL
+        - >
+          cypher-shell -u neo4j -p "$${VYOMA_NEO4J_PASSWORD}"
+          "RETURN 1" > /dev/null 2>&1 || exit 1
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  neo4j_data:
+  neo4j_logs:

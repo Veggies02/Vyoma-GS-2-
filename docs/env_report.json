@@ -1,0 +1,270 @@
+{
+  "generated_at": "2026-08-17T18:18:15.371430+00:00",
+  "python": {
+    "version": "3.13.14",
+    "executable": "E:\\vyoma smart horizon\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "in_virtualenv": true,
+    "store_python": false
+  },
+  "checks": [
+    {
+      "name": "python",
+      "status": "OK",
+      "required": true,
+      "detail": "3.13.14"
+    },
+    {
+      "name": "numpy",
+      "status": "OK",
+      "required": true,
+      "detail": "2.5.2"
+    },
+    {
+      "name": "pandas",
+      "status": "OK",
+      "required": true,
+      "detail": "3.0.5"
+    },
+    {
+      "name": "scipy",
+      "status": "OK",
+      "required": true,
+      "detail": "1.18.0"
+    },
+    {
+      "name": "matplotlib",
+      "status": "OK",
+      "required": true,
+      "detail": "3.11.1"
+    },
+    {
+      "name": "torch",
+      "status": "OK",
+      "required": true,
+      "detail": "2.13.0"
+    },
+    {
+      "name": "scikit-learn",
+      "status": "OK",
+      "required": true,
+      "detail": "1.9.0"
+    },
+    {
+      "name": "fastapi",
+      "status": "OK",
+      "required": true,
+      "detail": "0.141.1"
+    },
+    {
+      "name": "uvicorn",
+      "status": "OK",
+      "required": true,
+      "detail": "0.52.3"
+    },
+    {
+      "name": "pydantic",
+      "status": "OK",
+      "required": true,
+      "detail": "2.13.4"
+    },
+    {
+      "name": "python-multipart",
+      "status": "OK",
+      "required": false,
+      "detail": "0.0.32"
+    },
+    {
+      "name": "langgraph",
+      "status": "OK",
+      "required": true,
+      "detail": "1.2.11"
+    },
+    {
+      "name": "langchain-core",
+      "status": "OK",
+      "required": true,
+      "detail": "1.5.5"
+    },
+    {
+      "name": "neo4j",
+      "status": "OK",
+      "required": true,
+      "detail": "6.2.0"
+    },
+    {
+      "name": "paho-mqtt",
+      "status": "OK",
+      "required": true,
+      "detail": "2.1.0"
+    },
+    {
+      "name": "reportlab",
+      "status": "OK",
+      "required": true,
+      "detail": "5.0.0"
+    },
+    {
+      "name": "pytest",
+      "status": "OK",
+      "required": true,
+      "detail": "9.1.1"
+    },
+    {
+      "name": "pytest-asyncio",
+      "status": "OK",
+      "required": false,
+      "detail": "1.4.0"
+    },
+    {
+      "name": "httpx",
+      "status": "OK",
+      "required": false,
+      "detail": "0.28.1"
+    },
+    {
+      "name": "anthropic",
+      "status": "OK",
+      "required": false,
+      "detail": "0.122.0"
+    },
+    {
+      "name": "torch device",
+      "status": "OK",
+      "required": false,
+      "detail": "CPU only (no CUDA device visible)"
+    },
+    {
+      "name": "git",
+      "status": "OK",
+      "required": true,
+      "detail": "C:\\Program Files\\Git\\cmd\\git.EXE"
+    },
+    {
+      "name": "docker",
+      "status": "MISSING",
+      "required": true,
+      "detail": "not on PATH - Neo4j (and optional Mosquitto) containers"
+    },
+    {
+      "name": "node",
+      "status": "OK",
+      "required": false,
+      "detail": "C:\\Program Files\\nodejs\\node.EXE"
+    },
+    {
+      "name": "ANTHROPIC_API_KEY",
+      "status": "MISSING",
+      "required": false,
+      "detail": "unset - CASSANDRA/HERMES LLM synthesis"
+    },
+    {
+      "name": "NEO4J_PASSWORD",
+      "status": "MISSING",
+      "required": true,
+      "detail": "unset - CASSANDRA graph auth"
+    },
+    {
+      "name": "Neo4j (bolt)",
+      "status": "UNREACHABLE",
+      "required": true,
+      "detail": "localhost:7687 - timed out"
+    },
+    {
+      "name": "MQTT broker",
+      "status": "UNREACHABLE",
+      "required": true,
+      "detail": "localhost:1883 - timed out"
+    },
+    {
+      "name": "dir argus/trained_models",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\argus\\trained_models"
+    },
+    {
+      "name": "dir backend",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\backend"
+    },
+    {
+      "name": "dir cassandra",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\cassandra"
+    },
+    {
+      "name": "dir chronicle",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\chronicle"
+    },
+    {
+      "name": "dir data/test",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\data\\test"
+    },
+    {
+      "name": "dir data/train",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\data\\train"
+    },
+    {
+      "name": "dir docs",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\docs"
+    },
+    {
+      "name": "dir exploration",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\exploration"
+    },
+    {
+      "name": "dir frontend",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\frontend"
+    },
+    {
+      "name": "dir hardware/gs1/firmware",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\hardware\\gs1\\firmware"
+    },
+    {
+      "name": "dir hermes",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\hermes"
+    },
+    {
+      "name": "dir orchestration",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\orchestration"
+    },
+    {
+      "name": "dir prometheus",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\prometheus"
+    },
+    {
+      "name": "dir scripts",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\scripts"
+    },
+    {
+      "name": "dir tests",
+      "status": "OK",
+      "required": true,
+      "detail": "E:\\vyoma smart horizon\\tests"
+    }
+  ]
+}

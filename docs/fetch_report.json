@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-08-17T18:12:23.282322+00:00",
+  "primary_url": "https://s3-us-west-2.amazonaws.com/telemanom/data.zip",
+  "kaggle_mirror": "patrickfleith/nasa-anomaly-detection-dataset-smap-msl",
+  "labels": {
+    "url": "https://raw.githubusercontent.com/khundman/telemanom/master/labeled_anomalies.csv",
+    "path": "E:\\vyoma smart horizon\\labeled_anomalies.csv",
+    "bytes": 3956,
+    "sha256": "057ce2d6c8875982bf4e5404aefea14efdcbce413d80826d2b737c95b59b7539"
+  },
+  "status": "OK"
+}

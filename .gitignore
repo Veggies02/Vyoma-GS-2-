@@ -1,0 +1,41 @@
+# NASA Telemanom dataset - user-provided, never committed
+data/
+*.npy
+
+# The original telemanom authors' 2018 pretrained models and saved predictions.
+# Shipped inside the archive; kept for reference only. VYOMA never reads these:
+# every ARGUS number must come from weights we trained ourselves.
+reference/
+
+# Trained weights and generated artefacts
+argus/trained_models/*.pt
+argus/trained_models/*.pth
+argus/trained_models/*.json
+docs/runbooks/
+*.pdf
+
+# The runbook archive is a local record of local runs, not source. The schema that
+# creates it is in chronicle/store.py, so a fresh clone rebuilds it on first use.
+docs/runbooks.sqlite3
+docs/_uvicorn.*
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local environment
+.env
+
+# OS / editor
+Thumbs.db
+.DS_Store

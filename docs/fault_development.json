@@ -1,0 +1,73 @@
+{
+  "horizon_s": 6000.0,
+  "faults": [
+    {
+      "fault": "heater_relay_stuck",
+      "label": "Heater relay stuck closed",
+      "declared_develops_in_s": 900.0,
+      "early_warning_at_s": 178.0,
+      "detected_at_s": 418.0,
+      "margin_s": 482.0,
+      "sufficient": true,
+      "channels_at_detection": {
+        "battery_voltage": 28.63,
+        "battery_temp": 32.4304,
+        "attitude_error": 0.06323,
+        "comms_snr": 14.2626,
+        "solar_current": 9.2104,
+        "reaction_wheel_rpm": 1683.25
+      }
+    },
+    {
+      "fault": "eclipse_power_deficit",
+      "label": "String degradation in eclipse",
+      "declared_develops_in_s": 2400.0,
+      "early_warning_at_s": 519.0,
+      "detected_at_s": 1296.0,
+      "margin_s": 1104.0,
+      "sufficient": true,
+      "channels_at_detection": {
+        "battery_voltage": 24.3689,
+        "battery_temp": 10.7033,
+        "attitude_error": 0.05452,
+        "comms_snr": 14.2414,
+        "solar_current": 0.0,
+        "reaction_wheel_rpm": 2064.36
+      }
+    },
+    {
+      "fault": "wheel_saturation",
+      "label": "Reaction wheel approaching saturation",
+      "declared_develops_in_s": 60.0,
+      "early_warning_at_s": null,
+      "detected_at_s": 1.0,
+      "margin_s": 59.0,
+      "sufficient": true,
+      "channels_at_detection": {
+        "battery_voltage": 28.8798,
+        "battery_temp": 21.0709,
+        "attitude_error": 0.4015,
+        "comms_snr": 13.121,
+        "solar_current": 9.1723,
+        "reaction_wheel_rpm": 5600.8
+      }
+    },
+    {
+      "fault": "comms_pointing",
+      "label": "Downlink margin loss from antenna misalignment",
+      "declared_develops_in_s": 60.0,
+      "early_warning_at_s": null,
+      "detected_at_s": 1.0,
+      "margin_s": 59.0,
+      "sufficient": true,
+      "channels_at_detection": {
+        "battery_voltage": 28.8798,
+        "battery_temp": 21.0709,
+        "attitude_error": 0.3515,
+        "comms_snr": 7.081,
+        "solar_current": 9.1723,
+        "reaction_wheel_rpm": 1500.8
+      }
+    }
+  ]
+}

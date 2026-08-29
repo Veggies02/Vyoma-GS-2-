@@ -1,0 +1,274 @@
+{
+  "generated_at": "2026-08-17T18:46:04.633177+00:00",
+  "horizon_steps": 300,
+  "dt_s": 1.0,
+  "limits": {
+    "battery_voltage_min_v": 23.5,
+    "battery_temp_max_c": 35.0,
+    "attitude_error_max_deg": 0.5,
+    "power_deficit_max_w": 0.0
+  },
+  "scenarios": [
+    {
+      "scenario_id": "BATT_THERMAL_ECLIPSE",
+      "anomaly_type": "BATT_THERMAL",
+      "description": "Battery at 31.5C in eclipse, 3.5C below its 35C limit",
+      "wall_clock_s": 0.046,
+      "options": [
+        {
+          "option_id": "BT-A",
+          "name": "Reduce thermal input and offload payload duty",
+          "verdict": "TWIN_OK",
+          "margins": {
+            "min_battery_voltage_v": 26.1412,
+            "battery_voltage_margin_v": 2.6412,
+            "max_battery_temp_c": 31.4893,
+            "battery_temp_margin_c": 3.5107,
+            "max_attitude_error_deg": 0.0576,
+            "attitude_error_margin_deg": 0.4424,
+            "final_battery_soc": 0.5167,
+            "max_wheel_rpm": 1330.2177,
+            "peak_load_w": 95.0
+          },
+          "violations": [],
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 26.14V (margin 2.64V), peaked at 31.49C (margin 3.51C), pointing error within 0.058deg (margin 0.442deg).",
+          "trajectory_steps": 300
+        },
+        {
+          "option_id": "BT-B",
+          "name": "Maintain survival heaters to protect the battery",
+          "verdict": "UNSAFE",
+          "margins": {
+            "min_battery_voltage_v": 25.4092,
+            "battery_voltage_margin_v": 1.9092,
+            "max_battery_temp_c": 37.1831,
+            "battery_temp_margin_c": -2.1831,
+            "max_attitude_error_deg": 0.0576,
+            "attitude_error_margin_deg": 0.4424,
+            "final_battery_soc": 0.4869,
+            "max_wheel_rpm": 1330.2177,
+            "peak_load_w": 155.0
+          },
+          "violations": [
+            {
+              "constraint": "battery_temp_max_c",
+              "limit": 35.0,
+              "observed": 35.01263359979163,
+              "step_index": 182
+            }
+          ],
+          "twin_summary": "UNSAFE: battery_temp_max_c breached at t=182s (observed 35.01 against limit 35.00). 1 constraint(s) violated over a 300s horizon.",
+          "trajectory_steps": 300
+        },
+        {
+          "option_id": "BT-C",
+          "name": "Enter safe mode with reduced heater duty",
+          "verdict": "TWIN_OK",
+          "margins": {
+            "min_battery_voltage_v": 26.2309,
+            "battery_voltage_margin_v": 2.7309,
+            "max_battery_temp_c": 33.3468,
+            "battery_temp_margin_c": 1.6532,
+            "max_attitude_error_deg": 0.0576,
+            "attitude_error_margin_deg": 0.4424,
+            "final_battery_soc": 0.5223,
+            "max_wheel_rpm": 1330.2177,
+            "peak_load_w": 85.0
+          },
+          "violations": [],
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 26.23V (margin 2.73V), peaked at 33.35C (margin 1.65C), pointing error within 0.058deg (margin 0.442deg).",
+          "trajectory_steps": 300
+        }
+      ],
+      "offered_to_operator": [
+        "BT-A",
+        "BT-C"
+      ]
+    },
+    {
+      "scenario_id": "DEPLETED_BUS_ECLIPSE",
+      "anomaly_type": "BATT_THERMAL",
+      "description": "Pack at 12 percent SoC in eclipse, bus close to its 23.5V floor",
+      "wall_clock_s": 0.033,
+      "options": [
+        {
+          "option_id": "DB-A",
+          "name": "Shed payload to protect the bus",
+          "verdict": "TWIN_OK",
+          "margins": {
+            "min_battery_voltage_v": 24.117,
+            "battery_voltage_margin_v": 0.617,
+            "max_battery_temp_c": 17.9875,
+            "battery_temp_margin_c": 17.0125,
+            "max_attitude_error_deg": 0.0576,
+            "attitude_error_margin_deg": 0.4424,
+            "final_battery_soc": 0.0985,
+            "max_wheel_rpm": 1030.2177,
+            "peak_load_w": 50.0
+          },
+          "violations": [],
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 24.12V (margin 0.62V), peaked at 17.99C (margin 17.01C), pointing error within 0.058deg (margin 0.442deg).",
+          "trajectory_steps": 300
+        },
+        {
+          "option_id": "DB-B",
+          "name": "Warm the battery to restore capacity",
+          "verdict": "UNSAFE",
+          "margins": {
+            "min_battery_voltage_v": 22.9182,
+            "battery_voltage_margin_v": -0.5818,
+            "max_battery_temp_c": 24.517,
+            "battery_temp_margin_c": 10.483,
+            "max_attitude_error_deg": 0.0576,
+            "attitude_error_margin_deg": 0.4424,
+            "final_battery_soc": 0.0502,
+            "max_wheel_rpm": 1030.2177,
+            "peak_load_w": 155.0
+          },
+          "violations": [
+            {
+              "constraint": "battery_voltage_min_v",
+              "limit": 23.5,
+              "observed": 23.317266772148574,
+              "step_index": 0
+            }
+          ],
+          "twin_summary": "UNSAFE: battery_voltage_min_v breached at t=0s (observed 23.32 against limit 23.50). 1 constraint(s) violated over a 300s horizon.",
+          "trajectory_steps": 300
+        }
+      ],
+      "offered_to_operator": [
+        "DB-A"
+      ]
+    },
+    {
+      "scenario_id": "WHEEL_SATURATION_SUNLIT",
+      "anomaly_type": "ADCS_DRIFT",
+      "description": "Reaction wheel at 5950 of 6000 rpm with a standing disturbance torque",
+      "wall_clock_s": 0.054,
+      "options": [
+        {
+          "option_id": "WS-A",
+          "name": "Offload wheel momentum, then resume pointing",
+          "verdict": "TWIN_OK",
+          "margins": {
+            "min_battery_voltage_v": 28.0635,
+            "battery_voltage_margin_v": 4.5635,
+            "max_battery_temp_c": 22.4165,
+            "battery_temp_margin_c": 12.5835,
+            "max_attitude_error_deg": 0.0811,
+            "attitude_error_margin_deg": 0.4189,
+            "final_battery_soc": 0.7291,
+            "max_wheel_rpm": 5949.5754,
+            "peak_load_w": 93.0
+          },
+          "violations": [],
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 28.06V (margin 4.56V), peaked at 22.42C (margin 12.58C), pointing error within 0.081deg (margin 0.419deg).",
+          "trajectory_steps": 300
+        },
+        {
+          "option_id": "WS-B",
+          "name": "Hold precision pointing through the event",
+          "verdict": "UNSAFE",
+          "margins": {
+            "min_battery_voltage_v": 28.1201,
+            "battery_voltage_margin_v": 4.6201,
+            "max_battery_temp_c": 22.1224,
+            "battery_temp_margin_c": 12.8776,
+            "max_attitude_error_deg": 42.2463,
+            "attitude_error_margin_deg": -41.7463,
+            "final_battery_soc": 0.7321,
+            "max_wheel_rpm": 5999.9738,
+            "peak_load_w": 85.0
+          },
+          "violations": [
+            {
+              "constraint": "attitude_error_max_deg",
+              "limit": 0.5,
+              "observed": 0.5252445313549069,
+              "step_index": 117
+            }
+          ],
+          "twin_summary": "UNSAFE: attitude_error_max_deg breached at t=117s (observed 0.53 against limit 0.50). 1 constraint(s) violated over a 300s horizon.",
+          "trajectory_steps": 300
+        },
+        {
+          "option_id": "WS-C",
+          "name": "Take the suspect wheel offline",
+          "verdict": "UNSAFE",
+          "margins": {
+            "min_battery_voltage_v": 28.1905,
+            "battery_voltage_margin_v": 4.6905,
+            "max_battery_temp_c": 22.1224,
+            "battery_temp_margin_c": 12.8776,
+            "max_attitude_error_deg": 107.4896,
+            "attitude_error_margin_deg": -106.9896,
+            "final_battery_soc": 0.7357,
+            "max_wheel_rpm": 5950.0,
+            "peak_load_w": 75.0
+          },
+          "violations": [
+            {
+              "constraint": "attitude_error_max_deg",
+              "limit": 0.5,
+              "observed": 0.5374648299868764,
+              "step_index": 19
+            }
+          ],
+          "twin_summary": "UNSAFE: attitude_error_max_deg breached at t=19s (observed 0.54 against limit 0.50). 1 constraint(s) violated over a 300s horizon.",
+          "trajectory_steps": 300
+        }
+      ],
+      "offered_to_operator": [
+        "WS-A"
+      ]
+    },
+    {
+      "scenario_id": "UNREGISTERED_ACTION",
+      "anomaly_type": "BATT_THERMAL",
+      "description": "One option names a command absent from the validated dictionary",
+      "wall_clock_s": 0.021,
+      "options": [
+        {
+          "option_id": "UA-A",
+          "name": "Recalibrate the battery management firmware in place",
+          "verdict": "UNSAFE",
+          "margins": {},
+          "violations": [
+            {
+              "constraint": "unregistered_action",
+              "limit": 0.0,
+              "observed": 1.0,
+              "step_index": 0
+            }
+          ],
+          "twin_summary": "Cannot be simulated: action(s) BMS_FIRMWARE_RECALIBRATE are not in the validated command dictionary. Rejected rather than assumed harmless.",
+          "trajectory_steps": 0
+        },
+        {
+          "option_id": "UA-B",
+          "name": "Limit charge rate to reduce internal heating",
+          "verdict": "TWIN_OK",
+          "margins": {
+            "min_battery_voltage_v": 27.6692,
+            "battery_voltage_margin_v": 4.1692,
+            "max_battery_temp_c": 22.1819,
+            "battery_temp_margin_c": 12.8181,
+            "max_attitude_error_deg": 0.0581,
+            "attitude_error_margin_deg": 0.4419,
+            "final_battery_soc": 0.6583,
+            "max_wheel_rpm": 1630.2177,
+            "peak_load_w": 90.0
+          },
+          "violations": [],
+          "twin_summary": "TWIN_OK across 300 steps (300s): battery held at or above 27.67V (margin 4.17V), peaked at 22.18C (margin 12.82C), pointing error within 0.058deg (margin 0.442deg).",
+          "trajectory_steps": 300
+        }
+      ],
+      "offered_to_operator": [
+        "UA-B"
+      ]
+    }
+  ],
+  "gate_status": "PASS"
+}

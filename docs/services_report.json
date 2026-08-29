@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-08-27T18:05:00.977137+00:00",
+  "checks": [
+    {
+      "service": "neo4j",
+      "uri": "bolt://localhost:7687",
+      "status": "OK",
+      "query_result": 1,
+      "server_agent": "Neo4j/5.26.30",
+      "node_count": 0,
+      "detail": "authenticated and executed a query"
+    },
+    {
+      "service": "mqtt",
+      "host": "localhost",
+      "port": 1883,
+      "status": "OK",
+      "detail": "MQTT CONNECT/CONNACK completed"
+    }
+  ],
+  "blocking": []
+}

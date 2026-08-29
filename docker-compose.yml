@@ -1,0 +1,40 @@
+# Full VYOMA local stack: Neo4j (CASSANDRA's causal graph) and the MQTT broker
+# carrying telemetry from either the simulator or the Pi 5 rig.
+#
+#   python scripts/init_env.py        # generates .env with a Neo4j password
+#   docker compose up -d
+#   python scripts/verify_services.py # protocol-level check of both services
+#
+# The Neo4j service lives in cassandra/docker-compose.yml, next to the agent that
+# owns it, and is pulled in here rather than duplicated.
+
+name: vyoma
+
+include:
+  - path: cassandra/docker-compose.yml
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: vyoma-mqtt
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./backend/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+    healthcheck:
+      # Publishing a message proves the broker is actually accepting sessions,
+      # not merely that the port is bound.
+      test:
+        - CMD-SHELL
+        - >
+          mosquitto_pub -h 127.0.0.1 -p 1883 -t vyoma/healthcheck
+          -m up -q 0 || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+volumes:
+  mosquitto_data:

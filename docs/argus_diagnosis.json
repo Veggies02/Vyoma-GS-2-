@@ -1,0 +1,165 @@
+{
+  "generated_by": "scripts/diagnose_argus.py",
+  "purpose": "explain ARGUS metrics; not a source of reported metrics",
+  "channels": [
+    {
+      "channel_id": "D-6",
+      "threshold": 0.135584756731987,
+      "roc_auc": 0.48013609861258383,
+      "inverted": true,
+      "distribution": {
+        "train_mean": -0.09644591808319092,
+        "train_std": 0.4463023245334625,
+        "train_min": -1.0,
+        "train_max": 1.0,
+        "test_mean": -0.9968835711479187,
+        "test_std": 0.03899175673723221,
+        "test_min": -1.0,
+        "test_max": 1.0,
+        "mean_shift_in_train_sigma": 2.0175509452819824,
+        "test_values_outside_train_range_fraction": 0.0
+      },
+      "error_separation": {
+        "mean_error_on_anomalous_windows": 0.10791725665330887,
+        "mean_error_on_nominal_windows": 0.024273235350847244,
+        "ratio_anomalous_over_nominal": 4.445936237731163,
+        "validation_error_mean_at_training": 0.01110802497714758,
+        "test_error_mean": 0.025137966498732567,
+        "test_over_validation_error": 2.2630455493927
+      },
+      "anomaly_shape": {
+        "flat_run_fraction_inside_anomalies": 0.7530864197530864,
+        "flat_run_fraction_outside_anomalies": 0.7976419325900295,
+        "std_inside_anomalies": 0.377252995967865,
+        "std_outside_anomalies": 0.0015614688163623214
+      },
+      "best_achievable_f1_on_this_ranking": {
+        "f1": 0.5116279069767441,
+        "at_threshold": 0.09274636954069138,
+        "precision": 0.6875,
+        "recall": 0.4074074074074074
+      }
+    },
+    {
+      "channel_id": "E-8",
+      "threshold": 0.142950177192688,
+      "roc_auc": 0.6473084353391412,
+      "inverted": false,
+      "distribution": {
+        "train_mean": -0.2635260224342346,
+        "train_std": 0.5039301514625549,
+        "train_min": -1.0,
+        "train_max": 1.0,
+        "test_mean": -0.30659303069114685,
+        "test_std": 0.32353445887565613,
+        "test_min": -1.0,
+        "test_max": 1.0,
+        "mean_shift_in_train_sigma": 0.08546225726604462,
+        "test_values_outside_train_range_fraction": 0.0
+      },
+      "error_separation": {
+        "mean_error_on_anomalous_windows": 0.1489652395248413,
+        "mean_error_on_nominal_windows": 0.0674043670296669,
+        "ratio_anomalous_over_nominal": 2.210023565079645,
+        "validation_error_mean_at_training": 0.007717909757047892,
+        "test_error_mean": 0.073394276201725,
+        "test_over_validation_error": 9.509605407714844
+      },
+      "anomaly_shape": {
+        "flat_run_fraction_inside_anomalies": 0.7078651685393258,
+        "flat_run_fraction_outside_anomalies": 0.6826400303451764,
+        "std_inside_anomalies": 0.5869092345237732,
+        "std_outside_anomalies": 0.26598554849624634
+      },
+      "best_achievable_f1_on_this_ranking": {
+        "f1": 0.3412698412698413,
+        "at_threshold": 0.21647343039512634,
+        "precision": 0.44675324675324674,
+        "recall": 0.27608346709470305
+      }
+    },
+    {
+      "channel_id": "P-1",
+      "threshold": 0.21507403254508972,
+      "roc_auc": 0.2797785518076266,
+      "inverted": true,
+      "distribution": {
+        "train_mean": -0.4271744191646576,
+        "train_std": 0.4027658700942993,
+        "train_min": -1.0,
+        "train_max": 1.0,
+        "test_mean": -0.4090491831302643,
+        "test_std": 0.4056592881679535,
+        "test_min": -1.0,
+        "test_max": 1.0,
+        "mean_shift_in_train_sigma": 0.04500191658735275,
+        "test_values_outside_train_range_fraction": 0.0
+      },
+      "error_separation": {
+        "mean_error_on_anomalous_windows": 0.0412241667509079,
+        "mean_error_on_nominal_windows": 0.0600932314991951,
+        "ratio_anomalous_over_nominal": 0.6860034936124223,
+        "validation_error_mean_at_training": 0.06135271489620209,
+        "test_error_mean": 0.058417413383722305,
+        "test_over_validation_error": 0.9521569609642029
+      },
+      "anomaly_shape": {
+        "flat_run_fraction_inside_anomalies": 0.4447403462050599,
+        "flat_run_fraction_outside_anomalies": 0.0392055713180294,
+        "std_inside_anomalies": 0.3958154022693634,
+        "std_outside_anomalies": 0.4058290421962738
+      },
+      "best_achievable_f1_on_this_ranking": {
+        "f1": 0.1631367437819051,
+        "at_threshold": 0.0010688768234103918,
+        "precision": 0.08881267738883633,
+        "recall": 1.0
+      }
+    },
+    {
+      "channel_id": "T-13",
+      "threshold": 0.02792014740407467,
+      "roc_auc": 0.7332919546400054,
+      "inverted": false,
+      "distribution": {
+        "train_mean": 0.05297960713505745,
+        "train_std": 0.5286049842834473,
+        "train_min": -1.0,
+        "train_max": 1.0,
+        "test_mean": 0.06727010756731033,
+        "test_std": 0.644641637802124,
+        "test_min": -1.0,
+        "test_max": 1.0,
+        "mean_shift_in_train_sigma": 0.027034366503357887,
+        "test_values_outside_train_range_fraction": 0.0
+      },
+      "error_separation": {
+        "mean_error_on_anomalous_windows": 0.00826168805360794,
+        "mean_error_on_nominal_windows": 0.011434207670390606,
+        "ratio_anomalous_over_nominal": 0.7225413681266217,
+        "validation_error_mean_at_training": 0.0035915104672312737,
+        "test_error_mean": 0.011098435148596764,
+        "test_over_validation_error": 3.0901858806610107
+      },
+      "anomaly_shape": {
+        "flat_run_fraction_inside_anomalies": 0.0,
+        "flat_run_fraction_outside_anomalies": 0.0,
+        "std_inside_anomalies": 0.5005238652229309,
+        "std_outside_anomalies": 0.6527704000473022
+      },
+      "best_achievable_f1_on_this_ranking": {
+        "f1": 0.42008196721311486,
+        "at_threshold": 0.001636585919186473,
+        "precision": 0.28314917127071826,
+        "recall": 0.8134920634920635
+      }
+    }
+  ],
+  "inverted_channels": [
+    "D-6",
+    "P-1"
+  ],
+  "shifted_channels": [
+    "D-6"
+  ]
+}
