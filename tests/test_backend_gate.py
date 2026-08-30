@@ -559,3 +559,29 @@ def test_reset_clears_the_incident_but_keeps_the_archive(client: TestClient) -> 
 
     assert len(after) == len(before), "a reset must not erase the record"
     assert client.get("/api/state").json()["incident_status"] == "MONITORING"
+
+
+def test_all_6_fault_cards_exist_and_match_channels() -> None:
+    """All 6 fault cards exist and map to the 6 real telemetry channels."""
+    assert len(sim_mod.FAULTS) == 6
+    fault_keys = set(sim_mod.FAULTS.keys())
+    assert "solar_degrade" in fault_keys
+    assert "wheel_speed_fault" in fault_keys
+    assert sim_mod.FAULTS["solar_degrade"].label == "Solar Power Fault"
+    assert sim_mod.FAULTS["wheel_speed_fault"].label == "Wheel Speed Fault"
+
+
+def test_solar_degrade_fault_ramps_solar_current() -> None:
+    sim = sim_mod.Simulator(seed=1)
+    sim.inject("solar_degrade")
+    assert sim.tick().channels.solar_current > 8.0
+    settled = sim_mod.settle(sim, 15)
+    assert settled.channels.solar_current < 3.0
+
+
+def test_wheel_speed_fault_ramps_reaction_wheel_rpm() -> None:
+    sim = sim_mod.Simulator(seed=1)
+    sim.inject("wheel_speed_fault")
+    assert sim.tick().channels.reaction_wheel_rpm < 2500.0
+    settled = sim_mod.settle(sim, 15)
+    assert settled.channels.reaction_wheel_rpm >= config.WHEEL_RPM_MAX

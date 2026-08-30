@@ -131,7 +131,13 @@ TELEMETRY_CHANNELS = (
 
 SUBSYSTEMS = ("EPS", "TCS", "ADCS", "COMM", "OBC", "PAY")
 
-ANOMALY_TYPES = ("BATT_THERMAL", "ADCS_DRIFT", "COMMS_DEGRADE")
+ANOMALY_TYPES = (
+    "BATT_THERMAL",
+    "ADCS_DRIFT",
+    "COMMS_DEGRADE",
+    "SOLAR_DEGRADE",
+    "WHEEL_SATURATION",
+)
 SEVERITIES = ("LOW", "MEDIUM", "HIGH")
 
 # Detection is only accepted by the gate test above this confidence.
@@ -144,6 +150,7 @@ BATTERY_VOLTAGE_MIN_V = 23.5
 BATTERY_TEMP_MAX_C = 35.0
 ATTITUDE_ERROR_MAX_DEG = 0.5
 POWER_DEFICIT_MAX_W = 0.0
+SOLAR_CURRENT_MIN_A = 5.0
 
 # Reaction wheel momentum capacity, and the downlink margin below which the pass
 # is lost. Both live here rather than in the twin or the monitor so that the live

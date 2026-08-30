@@ -16,7 +16,9 @@ from typing import Annotated, Any, Literal, TypedDict
 
 from pydantic import BaseModel, ConfigDict, Field
 
-AnomalyType = Literal["BATT_THERMAL", "ADCS_DRIFT", "COMMS_DEGRADE"]
+AnomalyType = Literal[
+    "BATT_THERMAL", "ADCS_DRIFT", "COMMS_DEGRADE", "SOLAR_DEGRADE", "WHEEL_SATURATION"
+]
 Severity = Literal["LOW", "MEDIUM", "HIGH"]
 RiskLevel = Literal["LOW", "MEDIUM", "HIGH"]
 Subsystem = Literal["EPS", "TCS", "ADCS", "COMM", "OBC", "PAY"]

@@ -109,7 +109,7 @@ LIMITS: tuple[ChannelLimit, ...] = (
         nominal=1500.0,
         limit=config.WHEEL_RPM_MAX,
         upper=True,
-        anomaly_type="ADCS_DRIFT",
+        anomaly_type="WHEEL_SATURATION",
     ),
     ChannelLimit(
         channel="comms_snr",
@@ -117,6 +117,13 @@ LIMITS: tuple[ChannelLimit, ...] = (
         limit=config.COMMS_SNR_MIN_DB,
         upper=False,
         anomaly_type="COMMS_DEGRADE",
+    ),
+    ChannelLimit(
+        channel="solar_current",
+        nominal=9.2,
+        limit=config.SOLAR_CURRENT_MIN_A,
+        upper=False,
+        anomaly_type="SOLAR_DEGRADE",
     ),
 )
 

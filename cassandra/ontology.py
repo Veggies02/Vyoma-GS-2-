@@ -285,8 +285,10 @@ INDICATES: tuple[Indicates, ...] = (
     Indicates("S_BATT_TEMP_RISE", "BATT_THERMAL", 0.90),
     Indicates("S_BUS_VOLTAGE_SAG", "BATT_THERMAL", 0.50),
     Indicates("S_SOLAR_CURRENT_LOW", "BATT_THERMAL", 0.30),
+    Indicates("S_SOLAR_CURRENT_LOW", "SOLAR_DEGRADE", 0.90),
     Indicates("S_ATTITUDE_ERROR_GROWTH", "ADCS_DRIFT", 0.90),
     Indicates("S_WHEEL_RPM_SATURATION", "ADCS_DRIFT", 0.70),
+    Indicates("S_WHEEL_RPM_SATURATION", "WHEEL_SATURATION", 0.90),
     Indicates("S_SNR_DEGRADATION", "COMMS_DEGRADE", 0.90),
     Indicates("S_ATTITUDE_ERROR_GROWTH", "COMMS_DEGRADE", 0.35),
 )

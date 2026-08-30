@@ -72,14 +72,10 @@ class Fault:
     # it a power deficit case had to wait most of an orbit for the eclipse to come
     # round, and never developed inside a demonstration.
     force_eclipse: bool = False
-    # How long this fault needs before it has moved a channel far enough to be worth
-    # reporting, with margin over the measured time. A thermal mass takes minutes to
-    # heat and a discharging pack takes most of an orbit to sag, while a saturated
-    # wheel is out of limits on the first tick - so one settling time for every fault
-    # is wrong in both directions. It was: a shared default caught the fast faults
-    # and quietly missed the slow ones, reporting a healthy spacecraft after
-    # injecting a fault into it. Measured times are in scripts/measure_faults.py.
     develops_in_s: float = 60.0
+    target_solar_current: float | None = None
+    target_wheel_rpm: float | None = None
+    ramp_duration_s: float = 10.0
 
 
 FAULTS: dict[str, Fault] = {
@@ -130,6 +126,24 @@ FAULTS: dict[str, Fault] = {
         # Out of limits on the first tick: the boresight is already off.
         develops_in_s=60.0,
     ),
+    "solar_degrade": Fault(
+        key="solar_degrade",
+        label="Solar Power Fault",
+        detail="solar array degradation detected, panel output below nominal, output falling",
+        target_solar_current=2.0,
+        ramp_duration_s=10.0,
+        event_kind="MODE_CHANGE",
+        develops_in_s=15.0,
+    ),
+    "wheel_speed_fault": Fault(
+        key="wheel_speed_fault",
+        label="Wheel Speed Fault",
+        detail="reaction wheel approaching momentum saturation limit, offload not scheduled",
+        target_wheel_rpm=6200.0,
+        ramp_duration_s=10.0,
+        event_kind="MODE_CHANGE",
+        develops_in_s=15.0,
+    ),
 }
 
 
@@ -150,6 +164,7 @@ class Simulator:
 
     tick_count: int = 0
     fault: Fault | None = None
+    _fault_start_tick: int = 0
     events: list[schemas.EventLogEntry] = field(default_factory=list)
 
     _eps: eps_twin.EpsState = field(default_factory=lambda: eps_twin.EpsState(soc=0.78))
@@ -190,6 +205,7 @@ class Simulator:
                 f"unknown fault {key!r}; available: {', '.join(sorted(FAULTS))}"
             )
         self.fault = FAULTS[key]
+        self._fault_start_tick = self.tick_count
         self.events.append(
             schemas.EventLogEntry(
                 satellite_id=self.satellite_id,
@@ -301,6 +317,10 @@ class Simulator:
         solar_current = 0.0 if eclipse else self.base_solar_current_a * (
             fault.solar_derate if fault else 1.0
         )
+        if fault and fault.target_solar_current is not None and not eclipse:
+            elapsed_s = (self.tick_count - self._fault_start_tick) * self.dt
+            ramp = min(1.0, max(0.0, elapsed_s / fault.ramp_duration_s)) if fault.ramp_duration_s > 0 else 1.0
+            solar_current = self.base_solar_current_a + (fault.target_solar_current - self.base_solar_current_a) * ramp
 
         self._eps = eps_twin.step(
             self._eps,
@@ -318,7 +338,12 @@ class Simulator:
             tcs_twin.TcsParameters(),
             self.dt,
         )
-        if fault and fault.wheel_rpm is not None and self.tick_count == 0:
+        if fault and fault.target_wheel_rpm is not None:
+            elapsed_s = (self.tick_count - self._fault_start_tick) * self.dt
+            ramp = min(1.0, max(0.0, elapsed_s / fault.ramp_duration_s)) if fault.ramp_duration_s > 0 else 1.0
+            ramped_wheel_rpm = 1500.0 + (fault.target_wheel_rpm - 1500.0) * ramp
+            self._adcs = replace(self._adcs, wheel_rpm=ramped_wheel_rpm)
+        elif fault and fault.wheel_rpm is not None and self.tick_count == 0:
             self._adcs = replace(self._adcs, wheel_rpm=fault.wheel_rpm)
         self._adcs = adcs_twin.step(
             self._adcs,
